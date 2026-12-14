@@ -1,0 +1,276 @@
+import SwiftUI
+import AppKit
+
+let redInk = Color(red:1,green:0.23,blue:0.3)
+let panel = Color(white:0.105)
+let muted = Color(white:0.69)
+let line = Color.white.opacity(0.09)
+
+@main struct Phillip:App {
+    @NSApplicationDelegateAdaptor(Delegate.self) var delegate
+    var body:some Scene {
+        Window("Phillip II",id:"main"){
+            Launcher().frame(width:940,height:624).preferredColorScheme(.dark)
+        }.windowStyle(.hiddenTitleBar).windowResizability(.contentSize)
+    }
+}
+struct Cut:Shape {
+    func path(in rect:CGRect)->Path {
+        var p=Path()
+        p.addLines([CGPoint(x:15,y:0),CGPoint(x:rect.width-12,y:0),CGPoint(x:rect.width,y:rect.midY),CGPoint(x:rect.width-12,y:rect.height),CGPoint(x:0,y:rect.height),CGPoint(x:0,y:rect.midY)])
+        p.closeSubpath()
+        return p
+    }
+}
+struct Signal:View {
+    var body:some View {
+        Canvas { ctx,size in
+            let w=size.width,h=size.height
+            for i in -4...20 {
+                var p=Path()
+                p.move(to:CGPoint(x:CGFloat(i)*25,y:h))
+                p.addLine(to:CGPoint(x:CGFloat(i)*25+85,y:0))
+                ctx.stroke(p,with:.color(.white.opacity(0.06)),lineWidth:1)
+            }
+            for i in 0..<4 {
+                let r=CGFloat(40+i*16)
+                ctx.stroke(Path(ellipseIn:CGRect(x:w*0.78-r,y:h/2-r,width:r*2,height:r*2)),with:.color(.white.opacity(0.15)),lineWidth:1)
+            }
+        }
+        .overlay(alignment:.trailing){
+            Image(systemName:"cpu.fill").font(.system(size:84,weight:.bold)).rotationEffect(.degrees(-12)).foregroundStyle(.white.opacity(0.85)).padding(.trailing,29)
+        }
+        .background(LinearGradient(colors:[Color(red:0.18,green:0.03,blue:0.06),Color(red:0.82,green:0.04,blue:0.13)],startPoint:.bottomLeading,endPoint:.topTrailing))
+    }
+}
+extension View {
+    func card()->some View {background(panel).clipShape(RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(line))}
+}
+struct Launcher:View {
+    @ObservedObject var engine=Engine.shared
+    @AppStorage("ai") var ai="FOX"
+    @AppStorage("matchup") var matchup="Any"
+    @AppStorage("model") var model="diamond"
+    @AppStorage("delay") var delay=0
+    @AppStorage("code") var code=""
+    @AppStorage("iso") var iso=""
+    @AppStorage("dolphin") var dolphin=""
+    @AppStorage("home") var home=""
+    @AppStorage("device") var device="Auto"
+    @State var tab="Local play"
+    @State var editing=false
+    @State var draft=""
+    var exe:String {
+        let path=dolphin.isEmpty ? detectedApp : dolphin
+        return Bundle(path:path)?.executablePath ?? path
+    }
+    var profile:String {dolphinProfile(exe)}
+    var disc:String {iso.isEmpty ? detectedISO : iso}
+    var showCode:String {code.isEmpty ? detectedCode : code}
+    var byFighter:[Model] {models.filter{$0.characters.contains(ai)}}
+    var opponents:[String] {Set(byFighter.flatMap{$0.opponents}).sorted{title($0)<title($1)}}
+    var pool:[Model] {byFighter.filter{matchup=="Any" || $0.opponents.contains(matchup)}}
+    var options:[Model] {
+        pool.filter{delay==0 || $0.delay==delay}.sorted{($0.ratings?[ai] ?? 9999)<($1.ratings?[ai] ?? 9999)}
+    }
+    var selected:Model? {options.first{$0.name==model} ?? options.first{$0.name=="diamond"} ?? options.first}
+    var body:some View {
+        VStack(spacing:0){
+            header
+            HStack(spacing:28){
+                ForEach(["Local play","Settings","Launch log"],id:\.self){item in
+                    Button {tab=item} label:{
+                        Text(item).font(.system(size:14,weight:.semibold)).foregroundStyle(tab==item ? .white:muted)
+                            .padding(.horizontal,4).frame(height:47).overlay(alignment:.bottom){if tab==item{Rectangle().fill(redInk).frame(height:2)}}
+                    }
+                }
+                Spacer()
+            }.padding(.horizontal,26)
+            Group {
+                if tab=="Local play" {
+                    HStack(spacing:16){setup.frame(width:342).card(); library.card()}.disabled(engine.busy)
+                } else if tab=="Settings" {settings.card()}
+                else {logs.card()}
+            }.padding(.horizontal,26).padding(.vertical,18).frame(maxHeight:.infinity)
+            HStack {
+                if let t=engine.transfer {
+                    Label("Downloading",systemImage:"arrow.down.circle").foregroundStyle(.white)
+                    ProgressView(value:t.fraction).progressViewStyle(.linear).tint(redInk)
+                        .frame(width:265).padding(.horizontal,8).accessibilityLabel("Model download")
+                    Text("\(t.percent)%").bold().monospacedDigit().foregroundStyle(.white).frame(width:46)
+                    Text("\(megabytes(t.done)) of \(megabytes(t.total))").monospacedDigit()
+                } else {
+                    if engine.busy {ProgressView().controlSize(.small)}
+                    else {Circle().fill(engine.failed ? redInk:muted).frame(width:7,height:7)}
+                    Text(engine.message).lineLimit(1).help(engine.message)
+                }
+                Spacer()
+                Button {tab="Launch log"} label:{Label("Launch log",systemImage:"terminal")}
+            }.foregroundStyle(engine.failed ? redInk:muted).padding(.horizontal,26).frame(height:44).background(.black)
+        }.buttonStyle(.plain).tint(redInk).background(Color(white:0.055).ignoresSafeArea())
+        .onChange(of:ai){_,_ in matchup="Any";delay=0}
+        .onChange(of:matchup){_,_ in if !pool.contains(where:{$0.delay==delay}) {delay=0}}
+        .onChange(of:selected?.name){_,new in if let new {model=new}}
+    }
+    var header:some View {
+        HStack(spacing:17){
+            Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:48,height:48)
+            Button {
+                if engine.busy {engine.stop()}
+                else if let m=selected {
+                    tab="Local play"
+                    let executable = exe
+                    engine.start([executable,disc,home.isEmpty ? dolphinProfile(executable):home,m.name,ai,device])
+                }
+            } label:{
+                HStack{Image(systemName:engine.busy ? "stop.fill":"play.fill");Text(engine.busy ? "STOP":"PLAY").tracking(1.5)}
+                    .font(.system(size:17,weight:.heavy)).frame(width:150,height:42)
+                    .background(LinearGradient(colors:[redInk,Color(red:0.77,green:0.01,blue:0.09)],startPoint:.leading,endPoint:.trailing),in:Cut())
+            }.disabled(engine.stopping || (!engine.busy && selected==nil))
+            Text("PHILLIP II").tracking(2).font(.system(size:17,weight:.black)).italic()
+            Spacer()
+            Button {draft=showCode;editing=true} label:{
+                HStack(spacing:11){
+                    Image(systemName:"person.crop.circle.fill").font(.system(size:34))
+                    VStack(alignment:.leading,spacing:3){
+                        Text(player.isEmpty ? "Local player":player).font(.headline)
+                        Text(showCode.isEmpty ? "Set connect code":showCode).font(.system(size:12,weight:.bold)).foregroundStyle(muted)
+                    }
+                    Image(systemName:"chevron.down").foregroundStyle(muted)
+                }
+            }.popover(isPresented:$editing){
+                VStack(alignment:.leading,spacing:14){
+                    Text("Connect code").font(.headline)
+                    TextField("TAG#123",text:$draft).textFieldStyle(.roundedBorder)
+                    Text("Shown only in Phillip. Your Slippi account stays unchanged.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+                    HStack{Button("Use Slippi"){code="";editing=false};Spacer();Button("Save"){code=draft.trimmingCharacters(in:.whitespacesAndNewlines).uppercased();editing=false}.keyboardShortcut(.defaultAction)}
+                }.buttonStyle(.bordered).frame(width:260).padding(20)
+            }
+            Button{tab="Settings"} label:{Image(systemName:"gearshape").font(.title2).foregroundStyle(muted)}.help("Settings")
+        }.padding(.horizontal,24).padding(.top,14).frame(height:84)
+        .background(LinearGradient(colors:[Color(red:0.32,green:0.015,blue:0.05),Color(red:0.095,green:0.025,blue:0.035)],startPoint:.leading,endPoint:.trailing).ignoresSafeArea())
+    }
+    var setup:some View {
+        VStack(alignment:.leading,spacing:0){
+            Signal().frame(height:148).overlay(alignment:.bottomLeading){
+                VStack(alignment:.leading,spacing:5){
+                    Text("P2    /    PHILLIP II").tracking(1.5).font(.system(size:11,weight:.heavy))
+                    Text(title(ai)).font(.system(size:32,weight:.black)).minimumScaleFactor(0.6).lineLimit(1).frame(width:192,alignment:.leading)
+                }.padding(20)
+            }
+            VStack(alignment:.leading,spacing:16){
+                choice("AI character",value:title(ai)){
+                    ForEach(fighters,id:\.self){f in Button(title(f)){ai=f}}
+                }
+                choice("Trained against",value:matchup=="Any" ? "Any character":title(matchup)){
+                    Button("Any character"){matchup="Any"}
+                    ForEach(opponents,id:\.self){f in Button(title(f)){matchup=f}}
+                }
+                choice("Reaction delay",value:delay==0 ? "All timings":"\(delay) frames"){
+                    Button("All timings"){delay=0}
+                    ForEach(Set(pool.map{$0.delay}).sorted(),id:\.self){d in Button("\(d) frames"){delay=d}}
+                }
+                Spacer(minLength:0)
+                Label("Port 1  ·  Pick your fighter in Dolphin",systemImage:"gamecontroller.fill").foregroundStyle(muted).font(.system(size:13))
+            }.padding(20)
+        }
+    }
+    func choice<C:View>(_ label:String,value:String,@ViewBuilder content:()->C)->some View {
+        VStack(alignment:.leading,spacing:6){
+            Text(label).foregroundStyle(muted).font(.system(size:13,weight:.medium))
+            Menu(content:content,label:{
+                HStack{Text(value).font(.system(size:15,weight:.semibold));Spacer();Image(systemName:"chevron.up.chevron.down").font(.caption).foregroundStyle(muted)}
+                    .padding(.horizontal,12).frame(height:36).background(Color.white.opacity(0.06),in:RoundedRectangle(cornerRadius:6))
+            }).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize(horizontal:false,vertical:true)
+        }
+    }
+    var library:some View {
+        VStack(alignment:.leading,spacing:0){
+            HStack{
+                Text("Skill level").font(.system(size:19,weight:.bold))
+                Spacer()
+                Text("\(options.count) models").foregroundStyle(muted)
+            }.padding(.horizontal,20).frame(height:54)
+            HStack{Text("MODEL");Spacer();Text("FILE").frame(width:98,alignment:.trailing);Text("DELAY").frame(width:66);Text("RATING").frame(width:64,alignment:.trailing)}
+                .font(.system(size:11,weight:.bold)).tracking(1).foregroundStyle(muted).padding(.horizontal,22).frame(height:30).background(.black.opacity(0.23))
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing:2){
+                        ForEach(options,id:\.name){m in row(m).id(m.name)}
+                    }.padding(8)
+                }.onAppear{proxy.scrollTo(selected?.name ?? "",anchor:.center)}
+                .onChange(of:options.map{$0.name}){_,_ in proxy.scrollTo(selected?.name ?? "",anchor:.center)}
+            }
+            Divider()
+            if let m=selected {
+                VStack(alignment:.leading,spacing:6){
+                    HStack{
+                        Text(m.label).font(.headline).lineLimit(1)
+                        Spacer()
+                        if let t=engine.transfer {
+                            Text("Downloading · \(t.percent)%").monospacedDigit().foregroundStyle(redInk)
+                        } else {
+                            let local=m.cached
+                            Label((local ? "Cached · ":"Download on Play · ")+megabytes(m.size),
+                                  systemImage:local ? "checkmark.circle":"arrow.down.circle")
+                                .foregroundStyle(local ? muted:redInk).fixedSize()
+                        }
+                    }
+                    Text("Trained against " + (m.opponents.count>4 ? "\(m.opponents.count) characters":m.opponents.map(title).joined(separator:", "))).foregroundStyle(muted).lineLimit(1).help(m.opponents.map(title).joined(separator:", "))
+                }.padding(.horizontal,20).frame(height:72).background(.black.opacity(0.16))
+            }
+        }
+    }
+    func row(_ m:Model)->some View {
+        let picked=m.name==selected?.name
+        let local=m.cached
+        return Button {model=m.name} label:{
+            HStack{
+                Image(systemName:picked ? "checkmark.circle.fill":"circle").foregroundStyle(picked ? redInk:Color(white:0.4))
+                Text(m.label).fontWeight(picked ? .bold:.medium).lineLimit(1)
+                Spacer()
+                HStack(spacing:5){
+                    Image(systemName:local ? "checkmark.circle.fill":"arrow.down.circle")
+                        .foregroundStyle(local ? redInk:muted)
+                    Text(megabytes(m.size)).monospacedDigit()
+                }.font(.system(size:12)).frame(width:98,alignment:.trailing)
+                    .help(local ? "Cached on this Mac":"Downloads automatically on Play")
+                Text("\(m.delay) fr").frame(width:66).foregroundStyle(muted)
+                Text(m.ratings?[ai].map{String($0)} ?? "—").monospacedDigit().frame(width:64,alignment:.trailing)
+            }.padding(.horizontal,14).frame(height:36).background(picked ? redInk.opacity(0.17):Color.clear,in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
+        }.help(m.name+" · "+m.opponents.map(title).joined(separator:", "))
+    }
+    func pathRow(_ label:String,_ value:Binding<String>,_ auto:String,folder:Bool=false)->some View {
+        VStack(alignment:.leading,spacing:6){
+            Text(label).font(.headline)
+            HStack {
+                Text(value.wrappedValue.isEmpty ? (auto.isEmpty ? "Choose a path":auto):value.wrappedValue).lineLimit(1).truncationMode(.middle).foregroundStyle(muted)
+                Spacer()
+                Button("Auto"){value.wrappedValue=""}.disabled(value.wrappedValue.isEmpty)
+                Button("Choose…"){
+                    let p=NSOpenPanel()
+                    p.canChooseDirectories=folder;p.canChooseFiles = !folder
+                    if p.runModal() == .OK,let url=p.url {value.wrappedValue=url.path}
+                }
+            }.buttonStyle(.bordered)
+        }
+    }
+    var settings:some View {
+        VStack(alignment:.leading,spacing:18){
+            Text("Game files & controller").font(.title2.bold())
+            pathRow(dolphin.isEmpty ? "Slippi Dolphin  ·  Follows Slippi Launcher" : "Slippi Dolphin  ·  Manual", $dolphin,detectedApp)
+            pathRow("Melee ISO  ·  NTSC 1.02",$iso,detectedISO)
+            pathRow("Dolphin User folder",$home,profile,folder:true)
+            Picker("Port 1",selection:$device){Text("Use Dolphin settings").tag("Auto");Text("GameCube adapter").tag("Adapter");Text("Standard controller").tag("Standard")}.frame(width:330)
+            Text("Phillip uses a temporary copy of your configuration for each session. Close any other games using the same adapter.").foregroundStyle(muted)
+            Spacer()
+            Button("Show Phillip files in Finder"){try? fm.createDirectory(at:root,withIntermediateDirectories:true);NSWorkspace.shared.open(root)}.foregroundStyle(redInk)
+        }.padding(26).disabled(engine.busy)
+    }
+    var logs:some View {
+        VStack(alignment:.leading,spacing:12){
+            HStack{Text("Launch log").font(.title2.bold());Spacer();Button("Copy log"){NSPasteboard.general.clearContents();NSPasteboard.general.setString(engine.log,forType:.string)}.buttonStyle(.bordered)}
+            ScrollView{Text(engine.log.isEmpty ? "Press Play to start a session.":engine.log).textSelection(.enabled).font(.system(size:12,design:.monospaced)).frame(maxWidth:.infinity,alignment:.leading)}.defaultScrollAnchor(.bottom)
+        }.padding(22)
+    }
+}

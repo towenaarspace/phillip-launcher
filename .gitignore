@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.onnx
+*.iso
+*.gcm
+*.gci
+*.slp
+*.ini
+*.zip
+*.app/
+user.json
+.env
