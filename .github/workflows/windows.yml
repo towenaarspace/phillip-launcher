@@ -22,8 +22,8 @@ jobs:
           python windows/package.py
       - name: Compile and smoke test the launcher
         run: |
-          $dir = ".build/Phillip-II-Windows-x64"
-          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /out:"$dir/Phillip.exe" windows/Launcher.cs
+          $dir = ".build\Phillip-II-Windows-x64"
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 "/out:$dir\Phillip.exe" .\windows\Launcher.cs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $test = Start-Process -FilePath "$dir/Phillip.exe" -ArgumentList "--smoke" -PassThru -Wait
           if ($test.ExitCode -ne 0) {

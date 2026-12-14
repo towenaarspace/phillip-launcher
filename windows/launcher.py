@@ -253,7 +253,9 @@ if __name__=='__main__':
         ui.refresh()
         assert ui.ai=='MARTH'
         from slippi_ai import models,session
-        import onnxruntime,certifi,melee
+        import onnxruntime,certifi,melee,win32file,pywintypes
+        assert Path(melee.__file__).resolve().is_relative_to(ROOT)
+        assert (ROOT/"Lib/site-packages/melee/GALE01r2.ini").is_file()
         assert models.ModelInfo.from_json(catalog[0]).compatible()
         print('GUI, catalog, model selection and ONNX engine passed',onnxruntime.__version__)
         win.destroy()
