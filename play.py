@@ -52,6 +52,16 @@ def copy_melee_codes(home, destination):
     (folder / 'GALE01.ini').write_text('\n'.join(lines)+'\n')
 
 
+def copy_display_settings(source, cfg):
+    # Qt serializes the saved screen and window rectangles as binary byte arrays.
+    # Copy the file unchanged. Parsing and re-encoding it breaks Qt escapes.
+    for name in ['Dolphin.ini','GCPadNew.ini','GFX.ini','GCKeyNew.ini','DSUClient.ini','Qt.ini']:
+        if (source/name).is_file():
+            shutil.copyfile(source/name, cfg/name)
+    logging.info("Display: use Dolphin fullscreen preference, saved Qt layout %s",
+                 "copied" if (cfg/'Qt.ini').is_file() else "not found")
+
+
 def play():
     if os.name == "posix" and os.getpgrp() != os.getpid():
         os.setpgrp()
@@ -109,9 +119,7 @@ def play():
         cfg = Path(tmp) / 'Config'
         cfg.mkdir()
         copy_melee_codes(home, tmp)
-        for name in ['Dolphin.ini','GCPadNew.ini','GFX.ini','GCKeyNew.ini','DSUClient.ini']:
-            if (source/name).is_file():
-                shutil.copyfile(source/name, cfg/name)
+        copy_display_settings(source, cfg)
         relative = Path('GC/USA/Card A/01-GALE-SuperSmashBros0110290334.gci')
         save = Path(home) / relative
         if save.is_file():
@@ -134,6 +142,7 @@ def play():
         dolphin.path, dolphin.iso = exe, iso
         dolphin.copy_home_directory = dolphin.tmp_home_directory = True
         dolphin.dolphin_home_path = tmp
+        dolphin.fullscreen = None  # Leave the source profile's display mode unchanged.
         dolphin.online_delay = LOCAL_DELAY
         logging.info("Slippi input delay: %d frames | AI reaction: %d frames", dolphin.online_delay, info.delay)
         config = session.SessionConfig(players={1:human,2:ai}, dolphin=dolphin)

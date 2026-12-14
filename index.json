@@ -91,7 +91,8 @@
         "SHEIK": 3342,
         "YLINK": 3095,
         "YOSHI": 3241
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falco_d21_ditto_v6.1",
@@ -115,7 +116,8 @@
       },
       "rating_games": {
         "FALCO": 9425
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "SFIL",
@@ -139,7 +141,8 @@
       },
       "rating_games": {
         "FOX": 11989
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "bronze",
@@ -231,7 +234,8 @@
         "SHEIK": 808,
         "YLINK": 1024,
         "YOSHI": 1202
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "dk_d18_imitation_v2",
@@ -276,7 +280,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "dk_d18_vs_fox",
@@ -300,7 +305,8 @@
       },
       "rating_games": {
         "DK": 2796
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "dk_d21_vs_falcon_v6.1",
@@ -324,7 +330,8 @@
       },
       "rating_games": {
         "DK": 1815
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "dk_d21_vs_falcon_v6.2",
@@ -348,7 +355,8 @@
       },
       "rating_games": {
         "DK": 1546
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "doc_d18_imitation_v3",
@@ -393,7 +401,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "doc_d18_vs_puff",
@@ -417,7 +426,8 @@
       },
       "rating_games": {
         "DOC": 820
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_ditto_v4",
@@ -441,7 +451,8 @@
       },
       "rating_games": {
         "FALCO": 10472
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_imitation_v3",
@@ -486,7 +497,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_falcon",
@@ -510,7 +522,8 @@
       },
       "rating_games": {
         "FALCO": 11710
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_fox_v4",
@@ -534,7 +547,8 @@
       },
       "rating_games": {
         "FALCO": 8916
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_ics",
@@ -558,7 +572,8 @@
       },
       "rating_games": {
         "FALCO": 3638
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_marth_v3",
@@ -582,7 +597,8 @@
       },
       "rating_games": {
         "FALCO": 8756
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_peach",
@@ -606,7 +622,8 @@
       },
       "rating_games": {
         "FALCO": 8158
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_puff",
@@ -630,7 +647,8 @@
       },
       "rating_games": {
         "FALCO": 7823
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_samus",
@@ -654,7 +672,8 @@
       },
       "rating_games": {
         "FALCO": 1148
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_sheik",
@@ -678,7 +697,8 @@
       },
       "rating_games": {
         "FALCO": 6209
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d18_vs_yoshi",
@@ -702,7 +722,8 @@
       },
       "rating_games": {
         "FALCO": 2825
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d21_ditto_v4",
@@ -726,7 +747,8 @@
       },
       "rating_games": {
         "FALCO": 9334
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falco_d21_ditto_v6.2",
@@ -750,7 +772,8 @@
       },
       "rating_games": {
         "FALCO": 10294
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_fox_v6.1",
@@ -774,7 +797,8 @@
       },
       "rating_games": {
         "FALCO": 8863
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_fox_v6.2",
@@ -798,7 +822,8 @@
       },
       "rating_games": {
         "FALCO": 9979
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_ganon_v6.1",
@@ -822,7 +847,8 @@
       },
       "rating_games": {
         "FALCO": 6695
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_luigi_v6.1",
@@ -846,7 +872,8 @@
       },
       "rating_games": {
         "FALCO": 4919
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_marth_v6.1",
@@ -870,7 +897,8 @@
       },
       "rating_games": {
         "FALCO": 9435
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_marth_v6.2",
@@ -894,7 +922,8 @@
       },
       "rating_games": {
         "FALCO": 9976
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_peach_v6.1",
@@ -918,7 +947,8 @@
       },
       "rating_games": {
         "FALCO": 4584
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_peach_v6.2",
@@ -942,7 +972,8 @@
       },
       "rating_games": {
         "FALCO": 5223
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_puff_v6.1",
@@ -966,7 +997,8 @@
       },
       "rating_games": {
         "FALCO": 8263
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_puff_v6.2",
@@ -990,7 +1022,8 @@
       },
       "rating_games": {
         "FALCO": 8818
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_puff_v6.3",
@@ -1014,7 +1047,8 @@
       },
       "rating_games": {
         "FALCO": 8931
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falcon_d21_ditto_v6.1",
@@ -1038,7 +1072,8 @@
       },
       "rating_games": {
         "CPTFALCON": 6155
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falcon_d21_vs_dk_v6.1",
@@ -1062,7 +1097,8 @@
       },
       "rating_games": {
         "CPTFALCON": 2584
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falcon_d21_vs_fox_v6.1",
@@ -1086,7 +1122,8 @@
       },
       "rating_games": {
         "CPTFALCON": 8468
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "falcon_d21_vs_fox_v6.2",
@@ -1110,7 +1147,8 @@
       },
       "rating_games": {
         "CPTFALCON": 4654
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "fox_d18_ditto_v4",
@@ -1134,7 +1172,8 @@
       },
       "rating_games": {
         "FOX": 14554
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_imitation_v3",
@@ -1179,7 +1218,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_dk",
@@ -1203,7 +1243,8 @@
       },
       "rating_games": {
         "FOX": 2615
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_falco_v4",
@@ -1227,7 +1268,8 @@
       },
       "rating_games": {
         "FOX": 10486
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_ics",
@@ -1251,7 +1293,8 @@
       },
       "rating_games": {
         "FOX": 2513
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_marth_v3.1",
@@ -1275,7 +1318,8 @@
       },
       "rating_games": {
         "FOX": 11424
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_peach_v3",
@@ -1299,7 +1343,8 @@
       },
       "rating_games": {
         "FOX": 5988
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_pikachu",
@@ -1323,7 +1368,8 @@
       },
       "rating_games": {
         "FOX": 2385
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_puff_v3",
@@ -1347,7 +1393,8 @@
       },
       "rating_games": {
         "FOX": 10780
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_samus_v3",
@@ -1371,7 +1418,8 @@
       },
       "rating_games": {
         "FOX": 2203
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_sheik_v3",
@@ -1395,7 +1443,8 @@
       },
       "rating_games": {
         "FOX": 11368
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d18_vs_yoshi_v3",
@@ -1419,7 +1468,8 @@
       },
       "rating_games": {
         "FOX": 1319
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d21_ditto_hax_v3",
@@ -1443,7 +1493,8 @@
       },
       "rating_games": {
         "FOX": 12044
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d21_ditto_v4",
@@ -1467,7 +1518,8 @@
       },
       "rating_games": {
         "FOX": 12734
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_d21_ditto_v6.1",
@@ -1491,7 +1543,8 @@
       },
       "rating_games": {
         "FOX": 12291
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_ditto_v6.2",
@@ -1515,7 +1568,8 @@
       },
       "rating_games": {
         "FOX": 13224
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_vs_falco_v6.1",
@@ -1539,7 +1593,8 @@
       },
       "rating_games": {
         "FOX": 8859
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_vs_falco_v6.2",
@@ -1563,7 +1618,8 @@
       },
       "rating_games": {
         "FOX": 9811
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_vs_falcon_v6.1",
@@ -1587,7 +1643,8 @@
       },
       "rating_games": {
         "FOX": 5097
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "fox_d21_vs_marth_v6.1",
@@ -1611,7 +1668,8 @@
       },
       "rating_games": {
         "FOX": 11024
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_vs_marth_v6.2",
@@ -1635,7 +1693,8 @@
       },
       "rating_games": {
         "FOX": 12012
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_vs_peach_v6",
@@ -1659,7 +1718,8 @@
       },
       "rating_games": {
         "FOX": 7104
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d24_ditto_v4",
@@ -1683,7 +1743,8 @@
       },
       "rating_games": {
         "FOX": 12215
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "fox_delay_18_vs_falcon",
@@ -1707,7 +1768,8 @@
       },
       "rating_games": {
         "FOX": 11800
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ganon_d18_ditto",
@@ -1731,7 +1793,8 @@
       },
       "rating_games": {
         "GANONDORF": 1667
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ganon_d18_imitation_v2",
@@ -1776,7 +1839,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ganon_d21_vs_falco_v6.1",
@@ -1800,7 +1864,8 @@
       },
       "rating_games": {
         "GANONDORF": 3622
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ganon_d21_vs_falco_v6.2",
@@ -1824,7 +1889,8 @@
       },
       "rating_games": {
         "GANONDORF": 3107
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ganon_d21_vs_falco_v6.3",
@@ -1848,7 +1914,8 @@
       },
       "rating_games": {
         "GANONDORF": 2749
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "gm-v1",
@@ -1884,7 +1951,8 @@
         "FOX": 2020,
         "MARTH": 1851,
         "SHEIK": 1718
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "gm",
@@ -1976,7 +2044,8 @@
         "SHEIK": 3181,
         "YLINK": 2216,
         "YOSHI": 2527
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "gold",
@@ -2068,7 +2137,8 @@
         "SHEIK": 5981,
         "YLINK": 4701,
         "YOSHI": 4899
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "ics_d18_ditto_v2",
@@ -2092,7 +2162,8 @@
       },
       "rating_games": {
         "POPO": 1606
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ics_d18_vs_falco",
@@ -2116,7 +2187,8 @@
       },
       "rating_games": {
         "POPO": 4068
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ics_d18_vs_fox",
@@ -2140,7 +2212,8 @@
       },
       "rating_games": {
         "POPO": 2523
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ics_d18_vs_marth",
@@ -2164,7 +2237,8 @@
       },
       "rating_games": {
         "POPO": 1017
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ics_d18_vs_puff",
@@ -2188,7 +2262,8 @@
       },
       "rating_games": {
         "POPO": 1224
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "ics_d18_vs_sheik",
@@ -2212,7 +2287,8 @@
       },
       "rating_games": {
         "POPO": 2069
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "link_d18_imitation_v2",
@@ -2257,7 +2333,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "luigi_d18_imitation_v2",
@@ -2302,7 +2379,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "luigi_d18_vs_falcon",
@@ -2326,7 +2404,8 @@
       },
       "rating_games": {
         "LUIGI": 6436
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "luigi_d21_vs_falco_v6.1",
@@ -2350,7 +2429,8 @@
       },
       "rating_games": {
         "LUIGI": 3776
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "luigi_d21_vs_falco_v6.2",
@@ -2374,7 +2454,8 @@
       },
       "rating_games": {
         "LUIGI": 3765
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "luigi_d21_vs_marth_v6",
@@ -2398,7 +2479,8 @@
       },
       "rating_games": {
         "LUIGI": 5539
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d18_ditto_v3",
@@ -2422,7 +2504,8 @@
       },
       "rating_games": {
         "MARTH": 7354
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_imitation_v3",
@@ -2467,7 +2550,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_falco_v3",
@@ -2491,7 +2575,8 @@
       },
       "rating_games": {
         "MARTH": 8831
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_falcon",
@@ -2515,7 +2600,8 @@
       },
       "rating_games": {
         "MARTH": 10847
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_fox_v3.1",
@@ -2539,7 +2625,8 @@
       },
       "rating_games": {
         "MARTH": 7712
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_ics",
@@ -2563,7 +2650,8 @@
       },
       "rating_games": {
         "MARTH": 989
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_peach",
@@ -2587,7 +2675,8 @@
       },
       "rating_games": {
         "MARTH": 3775
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_pikachu",
@@ -2611,7 +2700,8 @@
       },
       "rating_games": {
         "MARTH": 1741
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_puff_v3",
@@ -2635,7 +2725,8 @@
       },
       "rating_games": {
         "MARTH": 13611
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_samus",
@@ -2659,7 +2750,8 @@
       },
       "rating_games": {
         "MARTH": 902
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_sheik_v3",
@@ -2683,7 +2775,8 @@
       },
       "rating_games": {
         "MARTH": 9043
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d18_vs_yoshi_v3",
@@ -2707,7 +2800,8 @@
       },
       "rating_games": {
         "MARTH": 2022
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "marth_d21_ditto_v6.1",
@@ -2731,7 +2825,8 @@
       },
       "rating_games": {
         "MARTH": 7759
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_ditto_v6.2",
@@ -2755,7 +2850,8 @@
       },
       "rating_games": {
         "MARTH": 8186
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_ditto_v6.3",
@@ -2779,7 +2875,8 @@
       },
       "rating_games": {
         "MARTH": 8673
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_falco_v6.1",
@@ -2803,7 +2900,8 @@
       },
       "rating_games": {
         "MARTH": 8805
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_falco_v6.2",
@@ -2827,7 +2925,8 @@
       },
       "rating_games": {
         "MARTH": 8972
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_falco_v6.3",
@@ -2851,7 +2950,8 @@
       },
       "rating_games": {
         "MARTH": 9745
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_fox_v6.1",
@@ -2875,7 +2975,8 @@
       },
       "rating_games": {
         "MARTH": 8722
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_fox_v6.2",
@@ -2899,7 +3000,8 @@
       },
       "rating_games": {
         "MARTH": 9212
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_fox_v6.3",
@@ -2923,7 +3025,8 @@
       },
       "rating_games": {
         "MARTH": 9584
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_fox_v6.4",
@@ -2947,7 +3050,8 @@
       },
       "rating_games": {
         "MARTH": 9742
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_fox_v6.5",
@@ -2971,7 +3075,8 @@
       },
       "rating_games": {
         "MARTH": 9757
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_vs_luigi_v6",
@@ -2995,7 +3100,8 @@
       },
       "rating_games": {
         "MARTH": 6773
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "master",
@@ -3087,7 +3193,8 @@
         "SHEIK": 4816,
         "YLINK": 4342,
         "YOSHI": 5869
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "medium-v1",
@@ -3123,7 +3230,8 @@
         "FOX": 4615,
         "MARTH": 4199,
         "SHEIK": 3495
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_ditto_v3",
@@ -3147,7 +3255,8 @@
       },
       "rating_games": {
         "PEACH": 4330
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_imitation_v3",
@@ -3192,7 +3301,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_falco",
@@ -3216,7 +3326,8 @@
       },
       "rating_games": {
         "PEACH": 6795
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_falcon_v3",
@@ -3240,7 +3351,8 @@
       },
       "rating_games": {
         "PEACH": 7112
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_fox_v3",
@@ -3264,7 +3376,8 @@
       },
       "rating_games": {
         "PEACH": 4548
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_marth",
@@ -3288,7 +3401,8 @@
       },
       "rating_games": {
         "PEACH": 2513
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_pikachu",
@@ -3312,7 +3426,8 @@
       },
       "rating_games": {
         "PEACH": 1607
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_puff",
@@ -3336,7 +3451,8 @@
       },
       "rating_games": {
         "PEACH": 3457
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_sheik",
@@ -3360,7 +3476,8 @@
       },
       "rating_games": {
         "PEACH": 4208
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d18_vs_yoshi_v3",
@@ -3384,7 +3501,8 @@
       },
       "rating_games": {
         "PEACH": 1939
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "peach_d21_vs_falco_v6.1",
@@ -3408,7 +3526,8 @@
       },
       "rating_games": {
         "PEACH": 4868
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "peach_d21_vs_falco_v6.2",
@@ -3432,7 +3551,8 @@
       },
       "rating_games": {
         "PEACH": 4864
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "peach_d21_vs_fox_v6.2",
@@ -3456,7 +3576,8 @@
       },
       "rating_games": {
         "PEACH": 6695
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "plat",
@@ -3548,7 +3669,8 @@
         "SHEIK": 6072,
         "YLINK": 5255,
         "YOSHI": 5395
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_ditto_v6.1",
@@ -3572,7 +3694,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 5323
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_ditto_v6.2",
@@ -3596,7 +3719,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 5816
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_vs_falco_v6.1",
@@ -3620,7 +3744,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 8829
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_vs_falco_v6.2",
@@ -3644,7 +3769,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 9125
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_vs_falco_v6.3",
@@ -3668,7 +3794,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 9499
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "samus_d18_imitation_v3",
@@ -3713,7 +3840,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "samus_d18_vs_falco",
@@ -3737,7 +3865,8 @@
       },
       "rating_games": {
         "SAMUS": 1089
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "samus_d18_vs_fox_v3",
@@ -3761,7 +3890,8 @@
       },
       "rating_games": {
         "SAMUS": 1875
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "samus_d18_vs_marth",
@@ -3785,7 +3915,8 @@
       },
       "rating_games": {
         "SAMUS": 668
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_falco",
@@ -3809,7 +3940,8 @@
       },
       "rating_games": {
         "SHEIK": 5925
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_falcon",
@@ -3833,7 +3965,8 @@
       },
       "rating_games": {
         "SHEIK": 8602
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_fox_v3",
@@ -3857,7 +3990,8 @@
       },
       "rating_games": {
         "SHEIK": 8774
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_ics",
@@ -3881,7 +4015,8 @@
       },
       "rating_games": {
         "SHEIK": 2014
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_marth_v3",
@@ -3905,7 +4040,8 @@
       },
       "rating_games": {
         "SHEIK": 9308
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_peach",
@@ -3929,7 +4065,8 @@
       },
       "rating_games": {
         "SHEIK": 4853
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_puff",
@@ -3953,7 +4090,8 @@
       },
       "rating_games": {
         "SHEIK": 4268
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d18_vs_yoshi",
@@ -3977,7 +4115,8 @@
       },
       "rating_games": {
         "SHEIK": 1060
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "sheik_d21_ditto_v6.1",
@@ -4001,7 +4140,8 @@
       },
       "rating_games": {
         "SHEIK": 4328
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "sheik_d21_ditto_v6.2",
@@ -4025,7 +4165,8 @@
       },
       "rating_games": {
         "SHEIK": 4036
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "silver",
@@ -4117,7 +4258,8 @@
         "SHEIK": 1799,
         "YLINK": 1868,
         "YOSHI": 2017
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "super-gm",
@@ -4209,7 +4351,8 @@
         "SHEIK": 21167,
         "YLINK": 1096,
         "YOSHI": 8070
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "yoshi_d18_ditto",
@@ -4233,7 +4376,8 @@
       },
       "rating_games": {
         "YOSHI": 1604
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_imitation_v3",
@@ -4278,7 +4422,8 @@
       "description": "",
       "published": "2026-10-09",
       "ratings": {},
-      "rating_games": {}
+      "rating_games": {},
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_vs_falco",
@@ -4302,7 +4447,8 @@
       },
       "rating_games": {
         "YOSHI": 2546
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_vs_falcon",
@@ -4326,7 +4472,8 @@
       },
       "rating_games": {
         "YOSHI": 2216
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_vs_fox_v3",
@@ -4350,7 +4497,8 @@
       },
       "rating_games": {
         "YOSHI": 1202
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_vs_marth_v3",
@@ -4374,7 +4522,8 @@
       },
       "rating_games": {
         "YOSHI": 2025
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_vs_peach_v3",
@@ -4398,7 +4547,8 @@
       },
       "rating_games": {
         "YOSHI": 1895
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_vs_puff",
@@ -4422,7 +4572,8 @@
       },
       "rating_games": {
         "YOSHI": 1389
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "yoshi_d18_vs_sheik_v4",
@@ -4446,7 +4597,8 @@
       },
       "rating_games": {
         "YOSHI": 2573
-      }
+      },
+      "file_updated": "2026-10-10T02:23:26.000Z"
     },
     {
       "name": "cptfalcon_d21_v6.2",
@@ -4477,7 +4629,8 @@
       },
       "rating_games": {
         "CPTFALCON": 39165
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_v6.2",
@@ -4508,7 +4661,8 @@
       },
       "rating_games": {
         "FALCO": 34602
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falcon_d21_ditto_v6.2",
@@ -4532,7 +4686,8 @@
       },
       "rating_games": {
         "CPTFALCON": 4604
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falcon_d21_ditto_v6.3",
@@ -4556,7 +4711,8 @@
       },
       "rating_games": {
         "CPTFALCON": 4991
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "falcon_d21_vs_puff_v6.1",
@@ -4580,7 +4736,8 @@
       },
       "rating_games": {
         "CPTFALCON": 4733
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falcon_d21_vs_puff_v6.2",
@@ -4604,7 +4761,8 @@
       },
       "rating_games": {
         "CPTFALCON": 4509
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "fox_d21_v6.2",
@@ -4635,7 +4793,8 @@
       },
       "rating_games": {
         "FOX": 40457
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_vs_puff_v6.1",
@@ -4659,7 +4818,8 @@
       },
       "rating_games": {
         "FOX": 5398
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "fox_d21_vs_puff_v6.2",
@@ -4683,7 +4843,8 @@
       },
       "rating_games": {
         "FOX": 5539
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "jigglypuff_d21_v6.2",
@@ -4714,7 +4875,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 29380
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "luigi_d21_v6.2",
@@ -4745,7 +4907,8 @@
       },
       "rating_games": {
         "LUIGI": 11035
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "marth_d21_v6.2",
@@ -4776,7 +4939,8 @@
       },
       "rating_games": {
         "MARTH": 34915
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "peach_d21_v6.2",
@@ -4807,7 +4971,8 @@
       },
       "rating_games": {
         "PEACH": 14031
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_ditto_v6.3",
@@ -4831,7 +4996,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 4018
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_vs_falcon_v6.1",
@@ -4855,7 +5021,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 4508
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_vs_falcon_v6.2",
@@ -4879,7 +5046,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 5139
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "puff_d21_vs_fox_v6.1",
@@ -4903,7 +5071,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 8504
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "puff_d21_vs_fox_v6.2",
@@ -4927,7 +5096,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 6333
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "sheik_d21_v6.2",
@@ -4958,7 +5128,8 @@
       },
       "rating_games": {
         "SHEIK": 21621
-      }
+      },
+      "file_updated": "2026-10-17T23:37:27.000Z"
     },
     {
       "name": "falco_d21_vs_ics_v6.1",
@@ -4982,7 +5153,8 @@
       },
       "rating_games": {
         "FALCO": 4619
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "falco_d21_vs_ics_v6.2",
@@ -5006,7 +5178,8 @@
       },
       "rating_games": {
         "FALCO": 4960
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_ics_v6.1",
@@ -5030,7 +5203,8 @@
       },
       "rating_games": {
         "CPTFALCON": 6248
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "falcon_d21_vs_ics_v6.2",
@@ -5054,7 +5228,8 @@
       },
       "rating_games": {
         "CPTFALCON": 5805
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_marth_v6.1",
@@ -5078,7 +5253,8 @@
       },
       "rating_games": {
         "CPTFALCON": 7794
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "falcon_d21_vs_marth_v6.2",
@@ -5102,7 +5278,8 @@
       },
       "rating_games": {
         "CPTFALCON": 7947
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "falcon_d21_vs_marth_v6.3",
@@ -5126,7 +5303,8 @@
       },
       "rating_games": {
         "CPTFALCON": 7553
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "fox_d21_vs_puff_v6.3",
@@ -5150,7 +5328,8 @@
       },
       "rating_games": {
         "FOX": 5813
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "ics_d21_vs_falco_v6.1",
@@ -5174,7 +5353,8 @@
       },
       "rating_games": {
         "POPO": 4666
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "ics_d21_vs_falco_v6.2",
@@ -5198,7 +5378,8 @@
       },
       "rating_games": {
         "POPO": 4485
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "ics_d21_vs_falco_v6.3",
@@ -5222,7 +5403,8 @@
       },
       "rating_games": {
         "POPO": 3243
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "ics_d21_vs_falcon_v6.1",
@@ -5246,7 +5428,8 @@
       },
       "rating_games": {
         "POPO": 2849
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "ics_d21_vs_falcon_v6.2",
@@ -5270,7 +5453,8 @@
       },
       "rating_games": {
         "POPO": 2991
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "marth_d21_vs_falcon_v6.1",
@@ -5294,7 +5478,8 @@
       },
       "rating_games": {
         "MARTH": 6871
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "marth_d21_vs_falcon_v6.2",
@@ -5318,7 +5503,8 @@
       },
       "rating_games": {
         "MARTH": 6642
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "marth_d21_vs_falcon_v6.3",
@@ -5342,7 +5528,8 @@
       },
       "rating_games": {
         "MARTH": 5909
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "puff_d21_vs_fox_v6.3",
@@ -5366,7 +5553,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 5955
-      }
+      },
+      "file_updated": "2026-10-31T14:25:29.000Z"
     },
     {
       "name": "falco_d21_vs_falcon_v6.1",
@@ -5390,7 +5578,8 @@
       },
       "rating_games": {
         "FALCO": 9721
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_falco_v6.1",
@@ -5414,7 +5603,8 @@
       },
       "rating_games": {
         "CPTFALCON": 8861
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_falco_v6.2",
@@ -5438,7 +5628,8 @@
       },
       "rating_games": {
         "CPTFALCON": 9362
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_luigi_v6.1",
@@ -5462,7 +5653,8 @@
       },
       "rating_games": {
         "CPTFALCON": 6051
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_luigi_v6.2",
@@ -5486,7 +5678,8 @@
       },
       "rating_games": {
         "CPTFALCON": 6955
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_peach_v6.1",
@@ -5510,7 +5703,8 @@
       },
       "rating_games": {
         "CPTFALCON": 8447
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_pikachu_v6.1",
@@ -5534,7 +5728,8 @@
       },
       "rating_games": {
         "CPTFALCON": 3431
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_sheik_v6.1",
@@ -5558,7 +5753,8 @@
       },
       "rating_games": {
         "CPTFALCON": 6359
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_sheik_v6.2",
@@ -5582,7 +5778,8 @@
       },
       "rating_games": {
         "CPTFALCON": 6738
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "falcon_d21_vs_sheik_v6.3",
@@ -5606,7 +5803,8 @@
       },
       "rating_games": {
         "CPTFALCON": 7111
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "fox_d21_vs_sheik_v6.1",
@@ -5630,7 +5828,8 @@
       },
       "rating_games": {
         "FOX": 6152
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "fox_d21_vs_sheik_v6.2",
@@ -5654,7 +5853,8 @@
       },
       "rating_games": {
         "FOX": 6739
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "luigi_d21_vs_falcon_v6.1",
@@ -5678,7 +5878,8 @@
       },
       "rating_games": {
         "LUIGI": 4050
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "luigi_d21_vs_falcon_v6.2",
@@ -5702,7 +5903,8 @@
       },
       "rating_games": {
         "LUIGI": 4002
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "luigi_d21_vs_falcon_v6.3",
@@ -5726,7 +5928,8 @@
       },
       "rating_games": {
         "LUIGI": 3938
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "marth_d21_vs_puff_v6.1",
@@ -5750,7 +5953,8 @@
       },
       "rating_games": {
         "MARTH": 10319
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "marth_d21_vs_puff_v6.2",
@@ -5774,7 +5978,8 @@
       },
       "rating_games": {
         "MARTH": 10208
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "marth_d21_vs_puff_v6.3",
@@ -5798,7 +6003,8 @@
       },
       "rating_games": {
         "MARTH": 10080
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "marth_d21_vs_sheik_v6.1",
@@ -5822,7 +6028,8 @@
       },
       "rating_games": {
         "MARTH": 5555
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "marth_d21_vs_sheik_v6.2",
@@ -5846,7 +6053,8 @@
       },
       "rating_games": {
         "MARTH": 5560
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "marth_d21_vs_sheik_v6.3",
@@ -5870,7 +6078,8 @@
       },
       "rating_games": {
         "MARTH": 5755
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "peach_d21_vs_falcon_v6.1",
@@ -5894,7 +6103,8 @@
       },
       "rating_games": {
         "PEACH": 4765
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "peach_d21_vs_falcon_v6.2",
@@ -5918,7 +6128,8 @@
       },
       "rating_games": {
         "PEACH": 4951
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "pikachu_d21_vs_falcon_v6.1",
@@ -5942,7 +6153,8 @@
       },
       "rating_games": {
         "PIKACHU": 1704
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "pikachu_d21_vs_falcon_v6.2",
@@ -5966,7 +6178,8 @@
       },
       "rating_games": {
         "PIKACHU": 1727
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "puff_d21_vs_marth_v6.1",
@@ -5990,7 +6203,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 12019
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "puff_d21_vs_marth_v6.2",
@@ -6014,7 +6228,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 12898
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "puff_d21_vs_marth_v6.3",
@@ -6038,7 +6253,8 @@
       },
       "rating_games": {
         "JIGGLYPUFF": 13503
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_falcon_v6.1",
@@ -6062,7 +6278,8 @@
       },
       "rating_games": {
         "SHEIK": 5572
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_falcon_v6.2",
@@ -6086,7 +6303,8 @@
       },
       "rating_games": {
         "SHEIK": 5362
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_falcon_v6.3",
@@ -6110,7 +6328,8 @@
       },
       "rating_games": {
         "SHEIK": 5559
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_fox_v6.1",
@@ -6134,7 +6353,8 @@
       },
       "rating_games": {
         "SHEIK": 5323
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_fox_v6.2",
@@ -6158,7 +6378,8 @@
       },
       "rating_games": {
         "SHEIK": 5221
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_fox_v6.3",
@@ -6182,7 +6403,8 @@
       },
       "rating_games": {
         "SHEIK": 5087
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_marth_v6.1",
@@ -6206,7 +6428,8 @@
       },
       "rating_games": {
         "SHEIK": 5438
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_marth_v6.2",
@@ -6230,7 +6453,8 @@
       },
       "rating_games": {
         "SHEIK": 5677
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     },
     {
       "name": "sheik_d21_vs_marth_v6.3",
@@ -6254,7 +6478,8 @@
       },
       "rating_games": {
         "SHEIK": 6118
-      }
+      },
+      "file_updated": "2026-11-30T01:08:18.000Z"
     }
   ]
 }

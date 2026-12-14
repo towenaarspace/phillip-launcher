@@ -40,8 +40,8 @@ class App:
     def __init__(self,win):
         self.win=win
         win.title('Phillip II  •  Local play')
-        win.geometry('940x570')
-        win.minsize(900,540)
+        win.geometry('1080x590')
+        win.minsize(1040,540)
         win.configure(bg=bg)
         win.protocol('WM_DELETE_WINDOW',self.close)
         style=ttk.Style()
@@ -86,9 +86,12 @@ class App:
         text(right,'Skill level',True).pack(anchor='w',pady=(0,10))
         self.summary=text(right,'')
         self.summary.pack(side='bottom',anchor='w',pady=8)
-        self.table=ttk.Treeview(right,columns=('Model','File','Delay','Rating'),show='headings',selectmode='browse')
-        for name,width in zip(('Model','File','Delay','Rating'),(220,145,68,65)):
-            self.table.heading(name,text=name)
+        self.sort=prefs.get('sort','Updated')
+        self.desc=prefs.get('desc',True)
+        self.columns=('Model','Updated','Size','Cached','Delay','Rating')
+        self.table=ttk.Treeview(right,columns=self.columns,show='headings',selectmode='browse')
+        for name,width in zip(self.columns,(230,110,90,85,75,78)):
+            self.table.heading(name,text=name,command=lambda key=name:self.sort_by(key))
             self.table.column(name,width=width,anchor='w' if name=='Model' else 'center')
         scroll=ttk.Scrollbar(right,command=self.table.yview)
         scroll.pack(side='right',fill='y')
@@ -133,7 +136,14 @@ class App:
             pop.destroy()
         button(pop,'Save',apply,True).pack(anchor='e',pady=10)
 
-    def refresh(self,event=None):
+    def sort_by(self,key):
+        if self.process: return
+        self.desc=not self.desc if self.sort==key else key in ('Updated','Rating','Cached')
+        self.sort=key
+        prefs.update(sort=key,desc=self.desc)
+        self.refresh(from_top=True)
+
+    def refresh(self,event=None,from_top=False):
         def select(key,values):
             self.boxes[key]['values']=values
             if self.vars[key].get() not in values: self.vars[key].set(values[0])
@@ -147,18 +157,30 @@ class App:
         self.table.delete(*self.table.get_children())
         self.visible={}
         def rating(m): return m.get('ratings',{}).get(self.ai,9999)
-        for m in sorted(entries,key=rating):
+        for m in entries:
             if delay!='All' and str(m['delay'])!=delay: continue
             file=DATA/'Models'/m['sha256'][:16]/m['url'].split('/')[-1]
             local=file.is_file() and file.stat().st_size==m['size']
             name=m['name']
             self.visible[name]=(m,local)
-            size=('Cached ' if local else '↓ ')+f"{m['size']/1e6:.1f} MB"
-            self.table.insert('', 'end',iid=name,values=(name,size,str(m['delay'])+' fr',rating(m) if rating(m)!=9999 else '—'))
+        def sort_key(pair):
+            m,local=pair
+            return {'Model':m['name'].casefold(),'Size':m['size'],'Updated':m.get('file_updated',''),
+                    'Cached':local,'Delay':m['delay'],'Rating':rating(m)}[self.sort]
+        pairs=sorted(self.visible.values(),key=lambda pair:pair[0]['name'].casefold())
+        pairs.sort(key=sort_key,reverse=self.desc)
+        if self.sort=='Rating': pairs.sort(key=lambda pair:rating(pair[0])==9999)
+        if self.sort=='Updated': pairs.sort(key=lambda pair:not pair[0].get('file_updated'))
+        for column in self.columns:
+            self.table.heading(column,text=column+((' ▼' if self.desc else ' ▲') if column==self.sort else ''))
+        for m,local in pairs:
+            self.table.insert('', 'end',iid=m['name'],values=(m['name'],m.get('file_updated','')[:10] or '—',
+                f"{m['size']/1e6:.1f} MB",'Yes' if local else '↓',str(m['delay'])+' fr',rating(m) if rating(m)!=9999 else '—'))
         key=prefs.get('model','diamond')
         if key not in self.visible: key=next(iter(self.visible))
         self.table.selection_set(key)
-        self.table.see(key)
+        if from_top: self.table.yview_moveto(0)
+        else: self.table.see(key)
         self.choose()
 
     def choose(self,event=None):
@@ -249,6 +271,14 @@ if __name__=='__main__':
     if smoke:
         win.update()
         assert ui.table.selection() and ui.visible
+        before=ui.table.selection()
+        for column in ui.columns:
+            for _ in range(2):
+                ui.sort_by(column)
+                assert before==ui.table.selection()
+                if column=='Updated':
+                    dates=[ui.table.set(k,'Updated') for k in ui.table.get_children()]
+                    assert dates==sorted(dates,reverse=ui.desc)
         ui.vars['ai'].set('Marth')
         ui.refresh()
         assert ui.ai=='MARTH'
