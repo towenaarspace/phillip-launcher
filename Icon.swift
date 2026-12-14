@@ -1,4 +1,5 @@
 import AppKit
+let artwork = NSImage(contentsOfFile: "Phillip.png")!
 let dir=URL(fileURLWithPath:".build/Phillip.iconset")
 try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
 for n in [16,32,128,256,512] {
@@ -10,15 +11,11 @@ for n in [16,32,128,256,512] {
     let ctx=NSGraphicsContext.current!.cgContext
     ctx.scaleBy(x:CGFloat(s)/100,y:CGFloat(s)/100)
     let box=NSBezierPath(roundedRect:NSRect(x:5,y:5,width:90,height:90),xRadius:21,yRadius:21)
-    NSGradient(starting:NSColor(red:0.25,green:0.02,blue:0.04,alpha:1),ending:.black)!.draw(in:box,angle:-90)
-    func poly(_ pts:[(Int,Int)], _ color:NSColor){
-        let p=NSBezierPath()
-        for (i,v) in pts.enumerated(){let xy=NSPoint(x:v.0,y:v.1); if i==0 {p.move(to:xy)} else {p.line(to:xy)}}
-        p.close();color.setFill();p.fill()
-    }
-    let red=NSColor(red:1,green:0.12,blue:0.23,alpha:1)
-    poly([(16,21),(32,78),(75,78),(84,67),(78,45),(65,36),(43,36),(47,50),(62,50),(66,63),(44,63),(32,21)],red)
-    poly([(39,21),(42,31),(63,31),(60,21)],.white)
+    box.addClip()
+    NSColor.black.setFill()
+    box.fill()
+    NSGraphicsContext.current!.imageInterpolation = .high
+    artwork.draw(in: NSRect(x: 8, y: 8, width: 84, height: 84))
     NSGraphicsContext.restoreGraphicsState()
     let filename="icon_\(n)x\(n)"+(scale==2 ? "@2x":"")+".png"
     try bitmap.representation(using:.png,properties:[:])!.write(to:dir.appendingPathComponent(filename))

@@ -1,4 +1,4 @@
-# Phillip II Launcher
+# Phillip Launcher
 
 Play local Super Smash Bros. Melee matches against [Phillip II](https://github.com/vladfi1/slippi-ai). This independent launcher uses Slippi Dolphin and CPU inference through ONNX Runtime.
 
@@ -10,7 +10,7 @@ Install and configure Slippi Launcher, run Melee once, and verify your controlle
 
 ### Mac
 
-Download the Apple Silicon ZIP, extract it, and move **Phillip II.app** to Applications. This is a locally signed test build without Apple notarization. It targets macOS 14 or later. Testing so far covers an M2 Max on macOS 27. The selected Slippi build may require Rosetta.
+Download the Apple Silicon ZIP, extract it, and move **Phillip Launcher.app** to Applications. This is a locally signed test build without Apple notarization. It targets macOS 14 or later. Testing so far covers an M2 Max on macOS 27. The selected Slippi build may require Rosetta.
 
 ### Windows x64
 

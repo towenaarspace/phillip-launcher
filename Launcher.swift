@@ -4,7 +4,7 @@ import AppKit
 @main struct Phillip:App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body:some Scene {
-        Window("Phillip II",id:"main"){
+        Window("Phillip Launcher",id:"main"){
             Launcher().frame(width:1100,height:646).preferredColorScheme(.dark)
         }.windowStyle(.hiddenTitleBar).windowResizability(.contentSize)
     }
@@ -166,7 +166,7 @@ struct Launcher:View {
                     .font(.system(size:17,weight:.heavy)).frame(width:150,height:42)
                     .background(LinearGradient(colors:[redInk,Color(red:0.77,green:0.01,blue:0.09)],startPoint:.leading,endPoint:.trailing),in:Cut())
             }.disabled(engine.stopping || (!engine.busy && selected==nil))
-            Text("PHILLIP II").tracking(2).font(.system(size:17,weight:.black)).italic()
+            Text("PHILLIP LAUNCHER").tracking(2).font(.system(size:17,weight:.black)).italic()
             Spacer()
             Button {draft=showCode;editing=true} label:{
                 HStack(spacing:11){
