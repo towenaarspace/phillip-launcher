@@ -149,7 +149,7 @@ class App:
         count=sum(m['sha256'] not in old for m in data['models'])
         self.note=f'{count} new · checked' if count else 'Checked'
         self.last=data['checked']
-        self.omitted=data['omitted']
+        self.omitted=data.get('omitted',0)
         if data['models']!=catalog:
             catalog[:]=data['models']
             self.refresh(from_top=True)
