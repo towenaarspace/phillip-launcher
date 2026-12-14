@@ -1,11 +1,6 @@
 import SwiftUI
 import AppKit
 
-let redInk = Color(red:1,green:0.23,blue:0.3)
-let panel = Color(white:0.105)
-let muted = Color(white:0.69)
-let line = Color.white.opacity(0.09)
-
 @main struct Phillip:App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body:some Scene {
@@ -59,6 +54,7 @@ let wardrobe=(try? JSONDecoder().decode([String:[Costume]].self,
 
 struct Launcher:View {
     @ObservedObject var engine=Engine.shared
+    @StateObject var downloads=Downloads()
     @AppStorage("ai") var ai="FOX"
     @AppStorage("matchup") var matchup="Any"
     @AppStorage("model") var model="diamond"
@@ -101,7 +97,7 @@ struct Launcher:View {
         VStack(spacing:0){
             header
             HStack(spacing:28){
-                ForEach(["Local play","Settings","Launch log"],id:\.self){item in
+                ForEach(["Local play","Downloads","Settings","Launch log"],id:\.self){item in
                     Button {tab=item} label:{
                         Text(item).font(.system(size:14,weight:.semibold)).foregroundStyle(tab==item ? .white:muted)
                             .padding(.horizontal,4).frame(height:47).overlay(alignment:.bottom){if tab==item{Rectangle().fill(redInk).frame(height:2)}}
@@ -118,6 +114,8 @@ struct Launcher:View {
             Group {
                 if tab=="Local play" {
                     HStack(spacing:16){setup.frame(width:320).card(); library.card()}.disabled(engine.busy)
+                } else if tab=="Downloads" {
+                    DownloadList(store:downloads,catalog:engine.catalog,busy:engine.busy).card()
                 } else if tab=="Settings" {settings.card()}
                 else {logs.card()}
             }.padding(.horizontal,26).padding(.vertical,18).frame(maxHeight:.infinity)
@@ -137,6 +135,7 @@ struct Launcher:View {
                 Button {tab="Launch log"} label:{Label("Launch log",systemImage:"terminal")}
             }.foregroundStyle(engine.failed ? redInk:muted).padding(.horizontal,26).frame(height:44).background(.black)
         }.buttonStyle(.plain).tint(redInk).background(Color(white:0.055).ignoresSafeArea())
+        .modifier(DownloadActions(store:downloads,busy:engine.busy))
         .task {
             while !Task.isCancelled {
                 if !engine.busy {engine.checkCatalog()}
@@ -324,6 +323,10 @@ struct Launcher:View {
                             Label((local ? "Cached · ":"Download on Play · ")+megabytes(m.size),
                                   systemImage:local ? "checkmark.circle":"arrow.down.circle")
                                 .foregroundStyle(local ? muted:redInk).fixedSize()
+                            if let file=downloads.entry(m) {
+                                Button {downloads.reveal(file)} label:{Image(systemName:"folder")}.help("Show in Finder")
+                                Button {downloads.pending=file} label:{Image(systemName:"trash").foregroundStyle(redInk)}.help("Move to Trash")
+                            }
                         }
                     }
                     Text("Trained against " + (m.opponents.count>4 ? "\(m.opponents.count) characters":m.opponents.map(title).joined(separator:", "))).foregroundStyle(muted).lineLimit(1).help(m.opponents.map(title).joined(separator:", "))
@@ -347,6 +350,15 @@ struct Launcher:View {
                 Text(m.ratings?[ai].map{String($0)} ?? "—").monospacedDigit().frame(width:66,alignment:.trailing)
             }.padding(.horizontal,14).frame(height:36).background(picked ? redInk.opacity(0.17):Color.clear,in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
         }.help(m.name+" · "+m.opponents.map(title).joined(separator:", "))
+        .contextMenu {
+            if let item=downloads.entry(m) {
+                Button("Show in Finder",systemImage:"folder"){downloads.reveal(item)}
+                Button("Move to Trash",systemImage:"trash",role:.destructive){downloads.pending=item}
+                    .disabled(engine.busy)
+            } else {
+                Button("Open Models Folder",systemImage:"folder"){downloads.reveal()}
+            }
+        }
     }
     func pathRow(_ label:String,_ value:Binding<String>,_ auto:String,folder:Bool=false)->some View {
         VStack(alignment:.leading,spacing:6){

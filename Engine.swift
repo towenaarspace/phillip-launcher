@@ -1,6 +1,11 @@
 import SwiftUI
 import AppKit
 
+let redInk = Color(red:1,green:0.23,blue:0.3)
+let panel = Color(white:0.105)
+let muted = Color(white:0.69)
+let line = Color.white.opacity(0.09)
+
 let fm = FileManager.default
 let resources = Bundle.main.resourceURL!
 let support = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
@@ -54,10 +59,8 @@ struct Model: Decodable {
     let ratings:[String:Int]?
     let file_updated:String?
     var updateDate:String {file_updated.map{String($0.prefix(10))} ?? "—"}
-    var cached:Bool {
-        let file=root.appendingPathComponent("Models/\(sha256.prefix(16))/\((url as NSString).lastPathComponent)")
-        return (try? file.resourceValues(forKeys:[.fileSizeKey]).fileSize) == size
-    }
+    var file:URL {modelFolder.appendingPathComponent("\(sha256.prefix(16))/\((url as NSString).lastPathComponent)")}
+    var cached:Bool {LocalModel.inspect(file,under:modelFolder)?.bytes == size}
     // Match exact names so versioned predecessors and rated specialists stay hidden.
     static let ranks = ["bronze":"Bronze", "silver":"Silver", "gold":"Gold",
                         "plat":"Platinum", "diamond":"Diamond", "master":"Master",

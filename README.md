@@ -31,6 +31,12 @@ On Mac, switch on **Ranked names only** to show Bronze, Silver, Gold, Platinum, 
 
 Click a column heading to sort by model, update date, file size, cache status, delay or rating. Click again to reverse order. Updated shows the UTC date of the last Hugging Face file change for that exact model hash. If a file date is unavailable, the list shows a dash.
 
+### Manage downloads on Mac
+
+Use **Downloads** to see file sizes and total model storage across all fighters. **Open Models Folder** opens the cache in Finder. **Show in Finder** selects a specific file. You can also right-click a cached model in Local play.
+
+**Move to Trash** asks for confirmation and moves just that file. Stop an active session before removing downloads. Finder changes are detected automatically. Use the circular arrow in Downloads to rescan immediately. If you delete a current model, it stays in the catalog and downloads again the next time you play it. Older versions outside the catalog may only be recoverable through Finder’s **Put Back** command.
+
 ### AI colors on Mac
 
 Select a swatch under **AI color**. Phillip remembers a separate choice for each fighter. The circles approximate the main costume colors. Hover to see the costume name. For a mirror match, Melee reserves a costume already taken by the other player. Wait for the P2 color to settle before pressing Start.
