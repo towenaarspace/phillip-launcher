@@ -58,8 +58,13 @@ struct Model: Decodable {
         let file=root.appendingPathComponent("Models/\(sha256.prefix(16))/\((url as NSString).lastPathComponent)")
         return (try? file.resourceValues(forKeys:[.fileSizeKey]).fileSize) == size
     }
+    // Match exact names so versioned predecessors and rated specialists stay hidden.
+    static let ranks = ["bronze":"Bronze", "silver":"Silver", "gold":"Gold",
+                        "plat":"Platinum", "diamond":"Diamond", "master":"Master",
+                        "gm":"Grandmaster", "super-gm":"Super Grandmaster"]
+    var isRanked:Bool { Self.ranks[name] != nil }
     var label:String {
-        ["gm":"Grandmaster","super-gm":"Super Grandmaster","plat":"Platinum","gm-v1":"Grandmaster v1","medium-v1":"Medium v1","SFIL":"SFIL"][name] ?? (name.contains("_") ? name : name.capitalized)
+        Self.ranks[name] ?? ["gm-v1":"Grandmaster v1","medium-v1":"Medium v1","SFIL":"SFIL"][name] ?? (name.contains("_") ? name : name.capitalized)
     }
 }
 enum SortField:String,CaseIterable {

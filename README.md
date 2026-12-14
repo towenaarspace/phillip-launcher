@@ -27,6 +27,8 @@ If auto-detection misses a custom Slippi install, open **Settings** and choose t
 
 The two-frame Slippi input delay is separate from the AI's trained reaction delay. Settings lets you override the Dolphin executable, User folder, disc image and controller. The connect code in the header is a local display preference. It does not change your Slippi login or start online play.
 
+On Mac, switch on **Ranked names only** to show Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster and Super Grandmaster. The filter remembers your preference. Turn it off to see legacy and matchup-specific models again.
+
 Click a column heading to sort by model, update date, file size, cache status, delay or rating. Click again to reverse order. Updated shows the UTC date of the last Hugging Face file change for that exact model hash. If a file date is unavailable, the list shows a dash.
 
 ### Keeping models current

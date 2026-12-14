@@ -51,6 +51,7 @@ struct Launcher:View {
     @AppStorage("ai") var ai="FOX"
     @AppStorage("matchup") var matchup="Any"
     @AppStorage("model") var model="diamond"
+    @AppStorage("rankedOnly") var rankedOnly=false
     @AppStorage("delay") var delay=0
     @AppStorage("code") var code=""
     @AppStorage("iso") var iso=""
@@ -70,7 +71,13 @@ struct Launcher:View {
     var disc:String {iso.isEmpty ? detectedISO : iso}
     var showCode:String {code.isEmpty ? detectedCode : code}
     var fighters:[String] {Set(engine.catalog.models.flatMap{$0.characters}).sorted{title($0)<title($1)}}
-    var byFighter:[Model] {engine.catalog.models.filter{$0.characters.contains(ai)}}
+    var byFighter:[Model] {
+        engine.catalog.models.filter{$0.characters.contains(ai) && (!rankedOnly || $0.isRanked)}
+    }
+    func reconcileFilters() {
+        if !opponents.contains(matchup) {matchup="Any"}
+        if options.isEmpty {delay=0}
+    }
     var opponents:[String] {Set(byFighter.flatMap{$0.opponents}).sorted{title($0)<title($1)}}
     var pool:[Model] {byFighter.filter{matchup=="Any" || $0.opponents.contains(matchup)}}
     var options:[Model] {pool.filter{delay==0 || $0.delay==delay}}
@@ -89,6 +96,12 @@ struct Launcher:View {
                     }
                 }
                 Spacer()
+                if tab=="Local play" {
+                    Toggle("Ranked names only",isOn:$rankedOnly)
+                        .toggleStyle(.switch).controlSize(.small).font(.system(size:13,weight:.semibold))
+                        .disabled(engine.busy)
+                        .help("Show Bronze through Super Grandmaster. Hide legacy and specialist models.")
+                }
             }.padding(.horizontal,26)
             Group {
                 if tab=="Local play" {
@@ -120,9 +133,9 @@ struct Launcher:View {
         }
         .onChange(of:engine.catalog.checked,initial:true){_,_ in
             if !fighters.contains(ai) {ai=fighters.first ?? "FOX";matchup="Any";delay=0}
-            if !opponents.contains(matchup) {matchup="Any"}
-            if options.isEmpty {delay=0}
+            reconcileFilters()
         }
+        .onChange(of:rankedOnly){_,_ in reconcileFilters()}
         .onChange(of:ai){_,_ in matchup="Any";delay=0}
         .onChange(of:matchup){_,_ in if !pool.contains(where:{$0.delay==delay}) {delay=0}}
         .onChange(of:selected?.name){_,new in if let new {model=new}}
@@ -242,6 +255,14 @@ struct Launcher:View {
                     LazyVStack(spacing:2){
                         ForEach(rows,id:\.name){m in row(m,picked:m.name==active?.name).id(m.name)}
                     }.padding(8)
+                }.overlay {
+                    if rows.isEmpty && rankedOnly {
+                        VStack(spacing:12) {
+                            Text("No ranked models for "+title(ai)).font(.headline)
+                            Text("Choose another AI character or include specialist models.").foregroundStyle(muted)
+                            Button("Show all models"){rankedOnly=false}.buttonStyle(.bordered)
+                        }
+                    }
                 }.onChange(of:rows.map{$0.name}){_,names in
                     if let first=names.first {proxy.scrollTo(first,anchor:.top)}
                 }
