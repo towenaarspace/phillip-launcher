@@ -46,6 +46,17 @@ struct Signal:View {
 extension View {
     func card()->some View {background(panel).clipShape(RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(line))}
 }
+struct Costume:Decodable {
+    let name:String
+    let hex:String
+    var swatch:Color {
+        let rgb=Int(hex,radix:16) ?? 0
+        return Color(red:Double(rgb >> 16)/255,green:Double((rgb >> 8)&255)/255,blue:Double(rgb&255)/255)
+    }
+}
+let wardrobe=(try? JSONDecoder().decode([String:[Costume]].self,
+    from:Data(contentsOf:resources.appendingPathComponent("costumes.json")))) ?? [:]
+
 struct Launcher:View {
     @ObservedObject var engine=Engine.shared
     @AppStorage("ai") var ai="FOX"
@@ -60,6 +71,7 @@ struct Launcher:View {
     @AppStorage("device") var device="Auto"
     @AppStorage("sortField") var sortField=SortField.updated
     @AppStorage("descending") var descending=true
+    @State var costumePreferences=UserDefaults.standard.dictionary(forKey:"costumesByFighter") as? [String:Int] ?? [:]
     @State var tab="Local play"
     @State var editing=false
     @State var draft=""
@@ -148,7 +160,7 @@ struct Launcher:View {
                 else if let m=selected {
                     tab="Local play"
                     let executable = exe
-                    engine.start([executable,disc,home.isEmpty ? dolphinProfile(executable):home,m.name,ai,device,m.sha256])
+                    engine.start([executable,disc,home.isEmpty ? dolphinProfile(executable):home,m.name,ai,device,m.sha256,String(costumeIndex)])
                 }
             } label:{
                 HStack{Image(systemName:engine.busy ? "stop.fill":"play.fill");Text(engine.busy ? "STOP":"PLAY").tracking(1.5)}
@@ -178,18 +190,50 @@ struct Launcher:View {
         }.padding(.horizontal,24).padding(.top,14).frame(height:84)
         .background(LinearGradient(colors:[Color(red:0.32,green:0.015,blue:0.05),Color(red:0.095,green:0.025,blue:0.035)],startPoint:.leading,endPoint:.trailing).ignoresSafeArea())
     }
+    var costumes:[Costume] { wardrobe[ai] ?? [] }
+    var costumeIndex:Int {
+        let saved=costumePreferences[ai] ?? 0
+        return costumes.indices.contains(saved) ? saved:0
+    }
+    var colorPicker:some View {
+        VStack(alignment:.leading,spacing:7) {
+            HStack {
+                Text("AI color").foregroundStyle(muted)
+                Spacer()
+                Text(costumes[costumeIndex].name+(costumeIndex==0 ? " · Default":"")).fontWeight(.semibold)
+            }.font(.system(size:13))
+            HStack(spacing:11) {
+                ForEach(costumes.indices,id:\.self) { i in
+                    let item=costumes[i]
+                    let chosen=i==costumeIndex
+                    Button {
+                        costumePreferences[ai]=i
+                        UserDefaults.standard.set(costumePreferences,forKey:"costumesByFighter")
+                    } label:{
+                        Circle().fill(item.swatch).frame(width:21,height:21)
+                            .overlay(Circle().stroke(.white.opacity(0.35),lineWidth:1))
+                            .padding(4)
+                            .overlay(Circle().stroke(chosen ? .white:.clear,lineWidth:2))
+                            .contentShape(Rectangle())
+                    }.help(item.name+(i==0 ? " · Default":""))
+                        .accessibilityLabel(item.name).accessibilityAddTraits(chosen ? .isSelected:[])
+                }
+            }
+        }
+    }
     var setup:some View {
         VStack(alignment:.leading,spacing:0){
-            Signal().frame(height:148).overlay(alignment:.bottomLeading){
+            Signal().frame(height:116).overlay(alignment:.bottomLeading){
                 VStack(alignment:.leading,spacing:5){
                     Text("P2    /    PHILLIP II").tracking(1.5).font(.system(size:11,weight:.heavy))
                     Text(title(ai)).font(.system(size:32,weight:.black)).minimumScaleFactor(0.6).lineLimit(1).frame(width:192,alignment:.leading)
                 }.padding(20)
             }
-            VStack(alignment:.leading,spacing:16){
+            VStack(alignment:.leading,spacing:11){
                 choice("AI character",value:title(ai)){
                     ForEach(fighters,id:\.self){f in Button(title(f)){ai=f}}
                 }
+                if !costumes.isEmpty {colorPicker}
                 choice("Trained against",value:matchup=="Any" ? "Any character":title(matchup)){
                     Button("Any character"){matchup="Any"}
                     ForEach(opponents,id:\.self){f in Button(title(f)){matchup=f}}

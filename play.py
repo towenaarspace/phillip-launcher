@@ -74,7 +74,7 @@ def play():
                 if stop_file.exists():
                     stopped.set()
         threading.Thread(target=watch_stop, daemon=True).start()
-    exe, iso, home, model, fighter, device, digest = sys.argv[1:]
+    exe, iso, home, model, fighter, device, digest, *color_args = sys.argv[1:]
     if not os.access(exe, os.X_OK):
         raise ValueError("Select Slippi Dolphin.app in Settings.")
     if not iso or not Path(iso).is_file():
@@ -116,6 +116,15 @@ def play():
     human['type'] = 'human'
     ai.update(type='ai', character=melee.Character[fighter])
     ai['ai']['path'] = path
+    picker = None
+    if color_args:
+        costumes = runpy.run_path(str(Path(__file__).with_name('costumes.py')))
+        if fighter in costumes['COLORS']:
+            index = int(color_args[0])
+            picker = costumes['ColorPicker'](melee, fighter, index, status)
+            costumes['install_reader'](melee)
+            ai['costume'] = index
+            logging.info('Requested P2 color: %s (%d)', picker.colors[index]['name'],index)
     with tempfile.TemporaryDirectory(prefix='Phillip-') as tmp:
         # Copy settings and the standard Melee save only. Never copy login data.
         cfg = Path(tmp) / 'Config'
@@ -148,7 +157,7 @@ def play():
         dolphin.online_delay = LOCAL_DELAY
         logging.info("Slippi input delay: %d frames | AI reaction: %d frames", dolphin.online_delay, info.delay)
         config = session.SessionConfig(players={1:human,2:ai}, dolphin=dolphin)
-        # Observe menu changes without changing upstream input handling.
+        # Upstream moves the token. Only adjust the color after it lands.
         original = melee.MenuHelper.menu_helper_simple
         last = None
         def menu(self, gs, *args, **kwargs):
@@ -158,7 +167,10 @@ def play():
                 status({'CHARACTER_SELECT':'Port 1 · Press A on N/A to join, pick your fighter, then press Start.',
                         'UNKNOWN_MENU':'Waiting for Dolphin…',
                         'STAGE_SELECT':'Select a stage in Dolphin.'}.get(last.name,'Dolphin · '+last.name.replace('_',' ').title()))
-            return original(self, gs, *args, **kwargs)
+            result = original(self, gs, *args, **kwargs)
+            if picker:
+                picker.step(gs, args[0] if args else kwargs['controller'])
+            return result
         melee.MenuHelper.menu_helper_simple = menu
         class GameLog(logging.Handler):
             def emit(self, record):

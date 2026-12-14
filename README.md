@@ -31,6 +31,12 @@ On Mac, switch on **Ranked names only** to show Bronze, Silver, Gold, Platinum, 
 
 Click a column heading to sort by model, update date, file size, cache status, delay or rating. Click again to reverse order. Updated shows the UTC date of the last Hugging Face file change for that exact model hash. If a file date is unavailable, the list shows a dash.
 
+### AI colors on Mac
+
+Select a swatch under **AI color**. Phillip remembers a separate choice for each fighter. The circles approximate the main costume colors. Hover to see the costume name. For a mirror match, Melee reserves a costume already taken by the other player. Wait for the P2 color to settle before pressing Start.
+
+Costume IDs follow the [Slippi character table](https://github.com/project-slippi/slippi-js/blob/a11acabbed5c991b6c8d461926b90ee01688b4ef/src/common/melee/characters.json). Labels also reference [Melee alternate costumes](https://www.ssbwiki.com/Alternate_costume_(SSBM)). Local selection reads both players’ costumes using the temporary profile’s menu reporting code and taps X or Y on port 2. See the [Melee menu implementation](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/mn/mncharsel.c) and the [menu data layout](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/mn/types.h). Run `python check_costumes.py` to simulate selection with the pinned backend. These tests do not run Dolphin.
+
 ### Keeping models current
 
 Phillip checks the official Hugging Face index at startup and hourly while idle. Click **Refresh** for a check on demand. The count shows how many compatible models match the current filters out of the catalog total. The timestamp shows the last successful check in local time. Only metadata is requested during refresh. You can still play cached models while offline. A failed update keeps the last valid catalog or the bundled snapshot on first use.
