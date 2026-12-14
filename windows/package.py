@@ -10,7 +10,7 @@ for pattern in ('python.exe','pythonw.exe','*.dll','LICENSE.txt'):
         shutil.copy2(file,dest/file.name)
 for folder in ['DLLs','Lib','tcl']:
     shutil.copytree(base/folder,dest/folder,ignore=shutil.ignore_patterns('site-packages','__pycache__','*.pyc'))
-for item in ['play.py','index.json','windows/launcher.py','check_profile.py']:
+for item in ['play.py','catalog.py','index.json','windows/launcher.py','check_profile.py']:
     shutil.copy2(item,dest)
 for item in ['README.md','Slippi-AI-LICENSE']:
     shutil.copy2(item,out)

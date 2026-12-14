@@ -1,5 +1,5 @@
 """Portable Windows frontend. The engine runs in its own child process."""
-import json, os, sys, subprocess, uuid, traceback
+import json, os, sys, subprocess, uuid, traceback, queue, runpy, threading, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ['LOCALAPPDATA'])/'Phillip II'
@@ -13,7 +13,10 @@ def read(file):
     except (OSError, ValueError): return {}
 
 SLIPPI=Path(os.environ['APPDATA'])/'Slippi Launcher'
-catalog=read(ROOT/'index.json')['models']
+registry=runpy.run_path(str(ROOT/'catalog.py'))
+cache=DATA/'catalog-v1.json'
+snapshot=registry['load'](cache)
+catalog=snapshot['models']
 prefs=read(DATA/'settings.json')
 red='#ff3d51'
 bg='#101013'
@@ -83,7 +86,18 @@ class App:
         text(left,'Port 1  ·  You\nPort 2  ·  Phillip\nSlippi input delay  ·  2 frames').pack(anchor='w',pady=25)
         right=tk.Frame(body,bg=card,padx=14,pady=12)
         right.pack(side='left',fill='both',expand=True)
-        text(right,'Skill level',True).pack(anchor='w',pady=(0,10))
+        line=tk.Frame(right,bg=card)
+        line.pack(fill='x',pady=(0,8))
+        text(line,'Skill level',True).pack(side='left')
+        self.check_button=button(line,'Refresh',self.check)
+        self.check_button.pack(side='right')
+        self.checked=text(line,'')
+        self.checked.pack(side='right',padx=10)
+        self.checking=False
+        self.last=snapshot.get('checked')
+        self.result=queue.Queue()
+        self.note='Saved list' if self.last else 'Bundled list'
+        self.omitted=snapshot.get('omitted',0)
         self.summary=text(right,'')
         self.summary.pack(side='bottom',anchor='w',pady=8)
         self.sort=prefs.get('sort','Updated')
@@ -99,6 +113,51 @@ class App:
         self.table.pack(fill='both',expand=True)
         self.table.bind('<<TreeviewSelect>>',self.choose)
         self.refresh()
+
+    def badge(self):
+        stamp=time.strftime('%b %d %H:%M',time.localtime(self.last)) if self.last else ''
+        extra=f" · {self.omitted} incompatible" if self.omitted else ''
+        message='Checking…' if self.checking else self.note
+        self.checked.config(text=f"{len(self.visible)} of {len(catalog)} · {message} {stamp}"+extra)
+
+    def check(self):
+        if self.checking or self.process: return
+        self.checking=True
+        self.check_button.config(state='disabled')
+        self.badge()
+        def worker():
+            try: self.result.put(registry['refresh'](cache))
+            except Exception:
+                traceback.print_exc()
+                self.result.put(None)
+        threading.Thread(target=worker,daemon=True).start()
+        self.win.after(150,self.finish_check)
+
+    def finish_check(self):
+        if self.process or self.result.empty():
+            self.win.after(300,self.finish_check)
+            return
+        data=self.result.get_nowait()
+        self.checking=False
+        self.check_button.config(state='normal')
+        if data is None:
+            self.note='Last checked' if self.last else 'Check failed · bundled'
+            if self.last: self.note='Check failed · last'
+            self.badge()
+            return
+        old={m['sha256'] for m in catalog}
+        count=sum(m['sha256'] not in old for m in data['models'])
+        self.note=f'{count} new · checked' if count else 'Checked'
+        self.last=data['checked']
+        self.omitted=data['omitted']
+        if data['models']!=catalog:
+            catalog[:]=data['models']
+            self.refresh(from_top=True)
+        self.badge()
+
+    def periodic(self):
+        self.check()
+        self.win.after(3600000,self.periodic)
 
     def show_code(self):
         user=read(Path(config()[2])/'Slippi/user.json')
@@ -182,6 +241,7 @@ class App:
         if from_top: self.table.yview_moveto(0)
         else: self.table.see(key)
         self.choose()
+        self.badge()
 
     def choose(self,event=None):
         if not self.table.selection(): return
@@ -216,11 +276,12 @@ class App:
         self.bar['value']=0
         self.status.config(text='Starting engine…')
         self.log=DATA/'Launch.log'
-        cmd=[str(ROOT/'python.exe'),'-IBu','-X','utf8',str(ROOT/'play.py'),*paths,prefs['model'],self.ai,prefs.get('device','Auto')]
+        cmd=[str(ROOT/'python.exe'),'-IBu','-X','utf8',str(ROOT/'play.py'),*paths,prefs['model'],self.ai,prefs.get('device','Auto'),self.visible[prefs['model']][0]['sha256']]
         with self.log.open('wb') as stream:
             self.process=subprocess.Popen(cmd,env=env,stdout=stream,stderr=stream,creationflags=subprocess.CREATE_NO_WINDOW)
         self.play.config(text='■   STOP')
         self.settings.config(state='disabled')
+        self.check_button.config(state='disabled')
         for box in self.boxes.values(): box.configure(state='disabled')
         self.table.configure(selectmode='none')
         self.poll()
@@ -252,6 +313,7 @@ class App:
         self.status.config(text='Stopped' if self.stopped else ('Check Launch log for details' if rc else 'Match ended'))
         self.play.config(text='▶   PLAY')
         self.settings.config(state='normal')
+        if not self.checking: self.check_button.config(state='normal')
         self.table.configure(selectmode='browse')
         self.bar['value']=0
         for box in self.boxes.values(): box.configure(state='readonly')
@@ -271,6 +333,12 @@ if __name__=='__main__':
     if smoke:
         win.update()
         assert ui.table.selection() and ui.visible
+        ui.result.put(dict(snapshot,checked=int(time.time())))
+        ui.finish_check()
+        assert 'Checked' in ui.checked['text']
+        ui.result.put(None)
+        ui.finish_check()
+        assert 'failed' in ui.checked['text']
         before=ui.table.selection()
         for column in ui.columns:
             for _ in range(2):
@@ -289,4 +357,6 @@ if __name__=='__main__':
         assert models.ModelInfo.from_json(catalog[0]).compatible()
         print('GUI, catalog, model selection and ONNX engine passed',onnxruntime.__version__)
         win.destroy()
-    else: win.mainloop()
+    else:
+        ui.periodic()
+        win.mainloop()

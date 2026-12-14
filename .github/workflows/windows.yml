@@ -20,6 +20,8 @@ jobs:
           python -m pip wheel -w .build/wheels -r requirements.txt "git+https://github.com/vladfi1/slippi-ai.git@4344e9d66452acd7789d3920ddfb985ade4f9df0"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python windows/package.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\.build\Phillip-II-Windows-x64\engine\python.exe -IB check_catalog.py
       - name: Compile and smoke test the launcher
         run: |
           $dir = ".build\Phillip-II-Windows-x64"

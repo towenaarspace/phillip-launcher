@@ -87,12 +87,92 @@ enum SortField:String,CaseIterable {
         }
     }
 }
-struct Catalog:Decodable {let models:[Model]}
-let models = (try? JSONDecoder().decode(Catalog.self,from:Data(contentsOf:resources.appendingPathComponent("index.json"))).models) ?? []
-let fighters = Set(models.flatMap{$0.characters}).sorted{title($0)<title($1)}
+struct Catalog:Decodable {
+    let models:[Model]
+    let checked:Double?
+    let omitted:Int?
+    static let cache=root.appendingPathComponent("catalog-v1.json")
+    static func read(_ file:URL)->Catalog? {
+        guard let data=try? Data(contentsOf:file),
+              let result=try? JSONDecoder().decode(Catalog.self,from:data),
+              !result.models.isEmpty else{return nil}
+        return result
+    }
+    static func initial()->Catalog {
+        read(cache) ?? read(resources.appendingPathComponent("index.json")) ?? Catalog(models:[],checked:nil,omitted:nil)
+    }
+}
+
+enum Runtime {
+    static func run(_ url:URL, _ args:[String]) throws {
+        let p=Process()
+        p.executableURL=url
+        p.arguments=args
+        p.currentDirectoryURL=root
+        try p.run()
+        p.waitUntilExit()
+        if p.terminationStatus != 0 {throw CocoaError(.fileReadUnknown)}
+    }
+    static func prepare() throws -> URL {
+        let folder=root.appendingPathComponent("Runtime-4344e9d-1")
+        let python=folder.appendingPathComponent("bin/python3.12")
+        if fm.isExecutableFile(atPath:python.path){return python}
+        let staging=root.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at:staging,withIntermediateDirectories:true)
+        defer {try? fm.removeItem(at:staging)}
+        try run(URL(fileURLWithPath:"/usr/bin/tar"),["-xzf",resources.appendingPathComponent("runtime.tar.gz").path,"-C",staging.path])
+        if fm.isExecutableFile(atPath:python.path){return python}
+        if fm.fileExists(atPath:folder.path){try fm.removeItem(at:folder)}
+        try fm.moveItem(at:staging,to:folder)
+        return python
+    }
+}
 
 @MainActor final class Engine:ObservableObject {
     static let shared = Engine()
+    @Published var catalog=Catalog.initial()
+    @Published var checking=false
+    @Published var checkFailed=false
+    @Published var added=0
+    private var setup:Task<URL,Error>?
+    private var deferred:Catalog?
+    private func python() async throws -> URL {
+        if let setup {return try await setup.value}
+        let task=Task.detached(priority:.userInitiated){try Runtime.prepare()}
+        setup=task
+        defer {setup=nil}
+        return try await task.value
+    }
+    private func applyCatalog(_ result:Catalog) {
+        let prior=Set(catalog.models.map{$0.sha256})
+        added=result.models.filter{!prior.contains($0.sha256)}.count
+        catalog=result
+    }
+    var catalogStatus:String {
+        if checking {return "Checking…"}
+        guard let checked=catalog.checked else {return checkFailed ? "Check failed · bundled list":"Bundled list"}
+        let when=Date(timeIntervalSince1970:checked).formatted(date:.abbreviated,time:.shortened)
+        let note=checkFailed ? "Check failed · last " : (added>0 ? "\(added) new · checked " : "Checked ")
+        return note+when
+    }
+    func checkCatalog() {
+        guard !checking else{return}
+        checking=true
+        Task {
+            defer {checking=false}
+            do {
+                let executable=try await python()
+                let updated=try await Task.detached(priority:.utility) {
+                    try Runtime.run(executable,["-IB",resources.appendingPathComponent("catalog.py").path,Catalog.cache.path])
+                    return Catalog.read(Catalog.cache)
+                }.value
+                guard let updated else {checkFailed=true;return}
+                checkFailed=false
+                if busy {deferred=updated} else {applyCatalog(updated)}
+            } catch {checkFailed=true}
+        }
+    }
+
     @Published var transfer:Transfer?
     @Published var busy=false
     @Published var message="Ready for local play"
@@ -168,6 +248,7 @@ let fighters = Set(models.flatMap{$0.characters}).sorted{title($0)<title($1)}
                 timer?.invalidate()
                 transfer=nil
                 busy=false
+                if let deferred {applyCatalog(deferred);self.deferred=nil}
                 if stopping {message="Match stopped"; failed=false}
                 stopping=false
             }
@@ -175,19 +256,8 @@ let fighters = Set(models.flatMap{$0.characters}).sorted{title($0)<title($1)}
                 try fm.createDirectory(at:root,withIntermediateDirectories:true)
                 try Data().write(to:logFile,options:.atomic)
                 timer=Timer.scheduledTimer(withTimeInterval:0.3,repeats:true){_ in Task { @MainActor in self.readLog() }}
-                let runtime=root.appendingPathComponent("Runtime-4344e9d-1")
-                let python=runtime.appendingPathComponent("bin/python3.12")
-                if !fm.isExecutableFile(atPath:python.path){
-                    message="Installing bundled engine…"
-                    let staging=root.appendingPathComponent(UUID().uuidString)
-                    try fm.createDirectory(at:staging,withIntermediateDirectories:true)
-                    defer {try? fm.removeItem(at:staging)}
-                    let rc=try await run(URL(fileURLWithPath:"/usr/bin/tar"),["-xzf",resources.appendingPathComponent("runtime.tar.gz").path,"-C",staging.path])
-                    if stopping {return}
-                    if rc != 0 {failed=true; message="Engine installation failed. Check Launch log."; return}
-                    if fm.fileExists(atPath:runtime.path){try fm.removeItem(at:runtime)}
-                    try fm.moveItem(at:staging,to:runtime)
-                }
+                message="Preparing bundled engine…"
+                let python=try await self.python()
                 if stopping {return}
                 message="Starting engine…"
                 let rc=try await run(python,["-IBu",resources.appendingPathComponent("play.py").path]+args)

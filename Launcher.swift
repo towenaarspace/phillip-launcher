@@ -69,7 +69,8 @@ struct Launcher:View {
     var profile:String {dolphinProfile(exe)}
     var disc:String {iso.isEmpty ? detectedISO : iso}
     var showCode:String {code.isEmpty ? detectedCode : code}
-    var byFighter:[Model] {models.filter{$0.characters.contains(ai)}}
+    var fighters:[String] {Set(engine.catalog.models.flatMap{$0.characters}).sorted{title($0)<title($1)}}
+    var byFighter:[Model] {engine.catalog.models.filter{$0.characters.contains(ai)}}
     var opponents:[String] {Set(byFighter.flatMap{$0.opponents}).sorted{title($0)<title($1)}}
     var pool:[Model] {byFighter.filter{matchup=="Any" || $0.opponents.contains(matchup)}}
     var options:[Model] {pool.filter{delay==0 || $0.delay==delay}}
@@ -111,6 +112,17 @@ struct Launcher:View {
                 Button {tab="Launch log"} label:{Label("Launch log",systemImage:"terminal")}
             }.foregroundStyle(engine.failed ? redInk:muted).padding(.horizontal,26).frame(height:44).background(.black)
         }.buttonStyle(.plain).tint(redInk).background(Color(white:0.055).ignoresSafeArea())
+        .task {
+            while !Task.isCancelled {
+                if !engine.busy {engine.checkCatalog()}
+                do {try await Task.sleep(nanoseconds:3600_000_000_000)} catch {return}
+            }
+        }
+        .onChange(of:engine.catalog.checked,initial:true){_,_ in
+            if !fighters.contains(ai) {ai=fighters.first ?? "FOX";matchup="Any";delay=0}
+            if !opponents.contains(matchup) {matchup="Any"}
+            if options.isEmpty {delay=0}
+        }
         .onChange(of:ai){_,_ in matchup="Any";delay=0}
         .onChange(of:matchup){_,_ in if !pool.contains(where:{$0.delay==delay}) {delay=0}}
         .onChange(of:selected?.name){_,new in if let new {model=new}}
@@ -123,7 +135,7 @@ struct Launcher:View {
                 else if let m=selected {
                     tab="Local play"
                     let executable = exe
-                    engine.start([executable,disc,home.isEmpty ? dolphinProfile(executable):home,m.name,ai,device])
+                    engine.start([executable,disc,home.isEmpty ? dolphinProfile(executable):home,m.name,ai,device,m.sha256])
                 }
             } label:{
                 HStack{Image(systemName:engine.busy ? "stop.fill":"play.fill");Text(engine.busy ? "STOP":"PLAY").tracking(1.5)}
@@ -207,7 +219,14 @@ struct Launcher:View {
             HStack{
                 Text("Skill level").font(.system(size:19,weight:.bold))
                 Spacer()
-                Text("\(options.count) models").foregroundStyle(muted)
+                Text("\(rows.count) of \(engine.catalog.models.count) models").foregroundStyle(muted)
+                Spacer()
+                Text(engine.catalogStatus).font(.system(size:12)).foregroundStyle(engine.checkFailed ? redInk:muted)
+                if let skipped=engine.catalog.omitted, skipped>0 { Text("\(skipped) incompatible").font(.caption) }
+                Button {engine.checkCatalog()} label:{
+                    Label("Refresh",systemImage:"arrow.clockwise").font(.system(size:13,weight:.semibold))
+                        .padding(.horizontal,10).padding(.vertical,6).background(redInk.opacity(0.12),in:RoundedRectangle(cornerRadius:6))
+                }.disabled(engine.checking).help("Check Hugging Face for compatible models. No weights are downloaded.")
             }.padding(.horizontal,20).frame(height:54)
             HStack(spacing:10) {
                 heading(.model)

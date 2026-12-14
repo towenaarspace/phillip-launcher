@@ -1,5 +1,5 @@
 """Local-only bridge to the same Session used by scripts/eval_two.py."""
-import configparser, json, logging, os, shutil, signal, sys, tempfile, threading, traceback
+import configparser, runpy, logging, os, shutil, signal, sys, tempfile, threading, traceback
 from pathlib import Path
 
 def status(message):
@@ -74,7 +74,7 @@ def play():
                 if stop_file.exists():
                     stopped.set()
         threading.Thread(target=watch_stop, daemon=True).start()
-    exe, iso, home, model, fighter, device = sys.argv[1:]
+    exe, iso, home, model, fighter, device, digest = sys.argv[1:]
     if not os.access(exe, os.X_OK):
         raise ValueError("Select Slippi Dolphin.app in Settings.")
     if not iso or not Path(iso).is_file():
@@ -91,8 +91,10 @@ def play():
     import certifi, melee
     os.environ['SSL_CERT_FILE'] = certifi.where()
     from slippi_ai import models, session, utils
-    catalog = json.loads(Path(__file__).with_name('index.json').read_text())
-    info = models.ModelInfo.from_json(next(m for m in catalog['models'] if m['name']==model))
+    registry = runpy.run_path(str(Path(__file__).with_name('catalog.py')))
+    path = Path(os.environ['PHILLIP_CACHE']).parent/'catalog-v1.json'
+    entry = registry['selected'](path,model,digest)
+    info = models.ModelInfo.from_json(entry)
     if not info.compatible() or fighter not in info.characters:
         raise ValueError("This model cannot play the selected character.")
     cached = models.downloaded_path(info)
