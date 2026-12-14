@@ -1,0 +1,39 @@
+name: Windows build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build pinned engine and portable runtime
+        run: |
+          python -m pip wheel -w .build/wheels -r requirements.txt "git+https://github.com/vladfi1/slippi-ai.git@4344e9d66452acd7789d3920ddfb985ade4f9df0"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python windows/package.py
+      - name: Compile and smoke test the launcher
+        run: |
+          $dir = ".build/Phillip-II-Windows-x64"
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /out:"$dir/Phillip.exe" windows/Launcher.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $test = Start-Process -FilePath "$dir/Phillip.exe" -ArgumentList "--smoke" -PassThru -Wait
+          if ($test.ExitCode -ne 0) {
+            Get-Content "$env:LOCALAPPDATA/Phillip II/launcher.log"
+            throw "GUI smoke test failed"
+          }
+          Get-Content "$env:LOCALAPPDATA/Phillip II/launcher.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phillip-II-Windows-x64
+          path: .build/Phillip-II-Windows-x64/
+          if-no-files-found: error
+          retention-days: 5

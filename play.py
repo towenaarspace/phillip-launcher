@@ -53,10 +53,17 @@ def copy_melee_codes(home, destination):
 
 
 def play():
-    if os.getpgrp() != os.getpid():
+    if os.name == "posix" and os.getpgrp() != os.getpid():
         os.setpgrp()
     stopped = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stopped.set())
+    if os.name == "nt" and "PHILLIP_STOP" in os.environ:
+        stop_file = Path(os.environ['PHILLIP_STOP'])
+        def watch_stop():
+            while not stopped.wait(0.2):
+                if stop_file.exists():
+                    stopped.set()
+        threading.Thread(target=watch_stop, daemon=True).start()
     exe, iso, home, model, fighter, device = sys.argv[1:]
     if not os.access(exe, os.X_OK):
         raise ValueError("Select Slippi Dolphin.app in Settings.")
