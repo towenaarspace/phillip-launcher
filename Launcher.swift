@@ -10,7 +10,7 @@ let line = Color.white.opacity(0.09)
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body:some Scene {
         Window("Phillip II",id:"main"){
-            Launcher().frame(width:940,height:624).preferredColorScheme(.dark)
+            Launcher().frame(width:1100,height:646).preferredColorScheme(.dark)
         }.windowStyle(.hiddenTitleBar).windowResizability(.contentSize)
     }
 }
@@ -57,6 +57,8 @@ struct Launcher:View {
     @AppStorage("dolphin") var dolphin=""
     @AppStorage("home") var home=""
     @AppStorage("device") var device="Auto"
+    @AppStorage("sortField") var sortField=SortField.updated
+    @AppStorage("descending") var descending=true
     @State var tab="Local play"
     @State var editing=false
     @State var draft=""
@@ -70,10 +72,11 @@ struct Launcher:View {
     var byFighter:[Model] {models.filter{$0.characters.contains(ai)}}
     var opponents:[String] {Set(byFighter.flatMap{$0.opponents}).sorted{title($0)<title($1)}}
     var pool:[Model] {byFighter.filter{matchup=="Any" || $0.opponents.contains(matchup)}}
-    var options:[Model] {
-        pool.filter{delay==0 || $0.delay==delay}.sorted{($0.ratings?[ai] ?? 9999)<($1.ratings?[ai] ?? 9999)}
+    var options:[Model] {pool.filter{delay==0 || $0.delay==delay}}
+    var selected:Model? {
+        let available=options
+        return available.first{$0.name==model} ?? available.first{$0.name=="diamond"} ?? available.first
     }
-    var selected:Model? {options.first{$0.name==model} ?? options.first{$0.name=="diamond"} ?? options.first}
     var body:some View {
         VStack(spacing:0){
             header
@@ -88,7 +91,7 @@ struct Launcher:View {
             }.padding(.horizontal,26)
             Group {
                 if tab=="Local play" {
-                    HStack(spacing:16){setup.frame(width:342).card(); library.card()}.disabled(engine.busy)
+                    HStack(spacing:16){setup.frame(width:320).card(); library.card()}.disabled(engine.busy)
                 } else if tab=="Settings" {settings.card()}
                 else {logs.card()}
             }.padding(.horizontal,26).padding(.vertical,18).frame(maxHeight:.infinity)
@@ -184,22 +187,45 @@ struct Launcher:View {
             }).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize(horizontal:false,vertical:true)
         }
     }
+    func heading(_ field:SortField,width:CGFloat?=nil)->some View {
+        Button {
+            descending = sortField == field ? !descending : field.descendingFirst
+            sortField = field
+        } label:{
+            HStack(spacing:4){
+                Text(field.rawValue.uppercased())
+                Image(systemName:sortField == field ? (descending ? "chevron.down":"chevron.up"):"chevron.up.chevron.down")
+                    .font(.system(size:9,weight:.bold))
+            }.frame(width:width,alignment:field == .model ? .leading:.trailing)
+                .foregroundStyle(sortField == field ? redInk:muted).contentShape(Rectangle())
+        }.help(field == .updated ? "Sort by model file update time (UTC)" : "Sort by "+field.rawValue.lowercased())
+    }
     var library:some View {
-        VStack(alignment:.leading,spacing:0){
+        let rows=sortField.order(options,fighter:ai,descending:descending)
+        let active=selected
+        return VStack(alignment:.leading,spacing:0){
             HStack{
                 Text("Skill level").font(.system(size:19,weight:.bold))
                 Spacer()
                 Text("\(options.count) models").foregroundStyle(muted)
             }.padding(.horizontal,20).frame(height:54)
-            HStack{Text("MODEL");Spacer();Text("FILE").frame(width:98,alignment:.trailing);Text("DELAY").frame(width:66);Text("RATING").frame(width:64,alignment:.trailing)}
-                .font(.system(size:11,weight:.bold)).tracking(1).foregroundStyle(muted).padding(.horizontal,22).frame(height:30).background(.black.opacity(0.23))
+            HStack(spacing:10) {
+                heading(.model)
+                Spacer()
+                heading(.updated,width:96)
+                heading(.size,width:78)
+                heading(.cached,width:68)
+                heading(.delay,width:57)
+                heading(.rating,width:66)
+            }.font(.system(size:11,weight:.bold)).padding(.horizontal,22).frame(height:32).background(.black.opacity(0.23))
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing:2){
-                        ForEach(options,id:\.name){m in row(m).id(m.name)}
+                        ForEach(rows,id:\.name){m in row(m,picked:m.name==active?.name).id(m.name)}
                     }.padding(8)
-                }.onAppear{proxy.scrollTo(selected?.name ?? "",anchor:.center)}
-                .onChange(of:options.map{$0.name}){_,_ in proxy.scrollTo(selected?.name ?? "",anchor:.center)}
+                }.onChange(of:rows.map{$0.name}){_,names in
+                    if let first=names.first {proxy.scrollTo(first,anchor:.top)}
+                }
             }
             Divider()
             if let m=selected {
@@ -221,22 +247,20 @@ struct Launcher:View {
             }
         }
     }
-    func row(_ m:Model)->some View {
-        let picked=m.name==selected?.name
+    func row(_ m:Model,picked:Bool)->some View {
         let local=m.cached
         return Button {model=m.name} label:{
-            HStack{
+            HStack(spacing:10){
                 Image(systemName:picked ? "checkmark.circle.fill":"circle").foregroundStyle(picked ? redInk:Color(white:0.4))
-                Text(m.label).fontWeight(picked ? .bold:.medium).lineLimit(1)
-                Spacer()
-                HStack(spacing:5){
-                    Image(systemName:local ? "checkmark.circle.fill":"arrow.down.circle")
-                        .foregroundStyle(local ? redInk:muted)
-                    Text(megabytes(m.size)).monospacedDigit()
-                }.font(.system(size:12)).frame(width:98,alignment:.trailing)
+                Text(m.label).fontWeight(picked ? .bold:.medium).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength:0)
+                Text(m.updateDate).monospacedDigit().frame(width:96,alignment:.trailing).foregroundStyle(muted)
+                Text(megabytes(m.size)).monospacedDigit().frame(width:78,alignment:.trailing)
+                Image(systemName:local ? "checkmark.circle.fill":"arrow.down.circle")
+                    .foregroundStyle(local ? redInk:muted).frame(width:68)
                     .help(local ? "Cached on this Mac":"Downloads automatically on Play")
-                Text("\(m.delay) fr").frame(width:66).foregroundStyle(muted)
-                Text(m.ratings?[ai].map{String($0)} ?? "—").monospacedDigit().frame(width:64,alignment:.trailing)
+                Text("\(m.delay) fr").frame(width:57,alignment:.trailing).foregroundStyle(muted)
+                Text(m.ratings?[ai].map{String($0)} ?? "—").monospacedDigit().frame(width:66,alignment:.trailing)
             }.padding(.horizontal,14).frame(height:36).background(picked ? redInk.opacity(0.17):Color.clear,in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
         }.help(m.name+" · "+m.opponents.map(title).joined(separator:", "))
     }

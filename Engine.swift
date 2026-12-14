@@ -52,12 +52,39 @@ struct Transfer {
 struct Model: Decodable {
     let name:String, characters:[String], opponents:[String], delay:Int, size:Int, sha256:String, url:String
     let ratings:[String:Int]?
+    let file_updated:String?
+    var updateDate:String {file_updated.map{String($0.prefix(10))} ?? "—"}
     var cached:Bool {
         let file=root.appendingPathComponent("Models/\(sha256.prefix(16))/\((url as NSString).lastPathComponent)")
         return (try? file.resourceValues(forKeys:[.fileSizeKey]).fileSize) == size
     }
     var label:String {
         ["gm":"Grandmaster","super-gm":"Super Grandmaster","plat":"Platinum","gm-v1":"Grandmaster v1","medium-v1":"Medium v1","SFIL":"SFIL"][name] ?? (name.contains("_") ? name : name.capitalized)
+    }
+}
+enum SortField:String,CaseIterable {
+    case model="Model", updated="Updated", size="Size", cached="Cached", delay="Delay", rating="Rating"
+    var descendingFirst:Bool { self == .updated || self == .rating || self == .cached }
+    func order(_ items:[Model], fighter:String, descending:Bool) -> [Model] {
+        let local = self == .cached ? Set(items.filter{$0.cached}.map{$0.name}) : Set<String>()
+        func compare<T:Comparable>(_ lhs:T?, _ rhs:T?) -> Bool? {
+            if lhs == rhs {return nil}
+            guard let a=lhs else {return false}
+            guard let b=rhs else {return true}
+            return descending ? a>b : a<b
+        }
+        return items.sorted { a,b in
+            let first:Bool?
+            switch self {
+            case .model: first=compare(a.label.lowercased(),b.label.lowercased())
+            case .updated: first=compare(a.file_updated,b.file_updated)
+            case .size: first=compare(a.size,b.size)
+            case .cached: first=compare(local.contains(a.name) ? 1:0,local.contains(b.name) ? 1:0)
+            case .delay: first=compare(a.delay,b.delay)
+            case .rating: first=compare(a.ratings?[fighter],b.ratings?[fighter])
+            }
+            return first ?? (a.label.lowercased()<b.label.lowercased())
+        }
     }
 }
 struct Catalog:Decodable {let models:[Model]}

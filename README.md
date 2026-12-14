@@ -27,6 +27,10 @@ If auto-detection misses a custom Slippi install, open **Settings** and choose t
 
 The two-frame Slippi input delay is separate from the AI's trained reaction delay. Settings lets you override the Dolphin executable, User folder, disc image and controller. The connect code in the header is a local display preference. It does not change your Slippi login or start online play.
 
+Click a column heading to sort by model, update date, file size, cache status, delay or rating. Click again to reverse order. Updated shows the UTC date of the last Hugging Face file change for that exact model hash. The catalog is bundled, so sorting works offline. Run `python update_dates.py` in the source directory to refresh metadata before rebuilding.
+
+The launcher copies the selected profile's saved Dolphin window layout and respects the fullscreen preference. If the saved display is disconnected, Dolphin may choose another screen. To change the saved layout, move the normal Slippi game window and close Dolphin normally, then start a new Phillip session.
+
 ### Data and troubleshooting
 
 On macOS, the engine, cached models and latest launch log live in `~/Library/Application Support/Phillip II`. The launcher reads Slippi settings and uses temporary copies of selected configuration files, enabled Melee codes and the standard save. Check **Launch log** if startup fails. Remove personal file paths before sharing logs.
