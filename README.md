@@ -25,7 +25,7 @@ If auto-detection misses a custom Slippi install, open **Settings** and choose t
 3. In Dolphin, join on port 1, choose your fighter and press Start. Select the stage in-game. Phillip controls port 2.
 4. Use **Stop** in the launcher to end the session.
 
-The two-frame Slippi input delay is separate from the AI's trained reaction delay. Settings lets you override the Dolphin executable, User folder, disc image and controller. The connect code in the header is a local display preference. It does not change your Slippi login or start online play.
+The two-frame Slippi input delay is separate from the AI's trained reaction delay. Settings lets you override the Dolphin executable, User folder, disc image and controller. The Mac header follows the active Slippi account when the launcher comes into focus. Click it to edit the connect code and tag locally. Known codes fill in the tag from local profiles. Choose **Use Slippi** to resume automatic updates. It does not change your Slippi login or start online play.
 
 On Mac, switch on **Ranked names only** to show Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster and Super Grandmaster. The filter remembers your preference. Turn it off to see legacy and matchup-specific models again.
 

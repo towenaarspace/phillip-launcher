@@ -17,9 +17,6 @@ func field(_ file:URL, _ key:String) -> String {
           let object = try? JSONSerialization.jsonObject(with:data) as? [String:Any] else {return ""}
     return object[key] as? String ?? (object["settings"] as? [String:Any])?[key] as? String ?? ""
 }
-let account = slippi.appendingPathComponent("Slippi/user.json")
-let detectedCode = field(account,"connectCode")
-let player = field(account,"displayName")
 let detectedISO = field(launcher.appendingPathComponent("Settings"),"isoPath")
 let stable = launcher.appendingPathComponent("netplay/Slippi Dolphin.app").path
 let beta = launcher.appendingPathComponent("netplay-beta/Slippi_Dolphin.app").path

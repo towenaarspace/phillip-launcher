@@ -17,27 +17,6 @@ struct Cut:Shape {
         return p
     }
 }
-struct Signal:View {
-    var body:some View {
-        Canvas { ctx,size in
-            let w=size.width,h=size.height
-            for i in -4...20 {
-                var p=Path()
-                p.move(to:CGPoint(x:CGFloat(i)*25,y:h))
-                p.addLine(to:CGPoint(x:CGFloat(i)*25+85,y:0))
-                ctx.stroke(p,with:.color(.white.opacity(0.06)),lineWidth:1)
-            }
-            for i in 0..<4 {
-                let r=CGFloat(40+i*16)
-                ctx.stroke(Path(ellipseIn:CGRect(x:w*0.78-r,y:h/2-r,width:r*2,height:r*2)),with:.color(.white.opacity(0.15)),lineWidth:1)
-            }
-        }
-        .overlay(alignment:.trailing){
-            Image(systemName:"cpu.fill").font(.system(size:84,weight:.bold)).rotationEffect(.degrees(-12)).foregroundStyle(.white.opacity(0.85)).padding(.trailing,29)
-        }
-        .background(LinearGradient(colors:[Color(red:0.18,green:0.03,blue:0.06),Color(red:0.82,green:0.04,blue:0.13)],startPoint:.bottomLeading,endPoint:.topTrailing))
-    }
-}
 extension View {
     func card()->some View {background(panel).clipShape(RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(line))}
 }
@@ -61,6 +40,10 @@ struct Launcher:View {
     @AppStorage("rankedOnly") var rankedOnly=false
     @AppStorage("delay") var delay=0
     @AppStorage("code") var code=""
+    @AppStorage("localTag") var localTag=""
+    @State private var profiles=Profiles()
+    @State private var draftTag=""
+    @Environment(\.scenePhase) private var phase
     @AppStorage("iso") var iso=""
     @AppStorage("dolphin") var dolphin=""
     @AppStorage("home") var home=""
@@ -77,7 +60,11 @@ struct Launcher:View {
     }
     var profile:String {dolphinProfile(exe)}
     var disc:String {iso.isEmpty ? detectedISO : iso}
-    var showCode:String {code.isEmpty ? detectedCode : code}
+    var identity:PlayerProfile {profiles.resolve(code:code,tag:localTag)}
+    func refreshProfiles() {
+        profiles = Profiles.read(settings:launcher.appendingPathComponent("Settings"),dolphin:slippi)
+        if localTag.isEmpty && PlayerProfile.normalize(code) == profiles.active.code && !code.isEmpty {code=""}
+    }
     var fighters:[String] {Set(engine.catalog.models.flatMap{$0.characters}).sorted{title($0)<title($1)}}
     var byFighter:[Model] {
         engine.catalog.models.filter{$0.characters.contains(ai) && (!rankedOnly || $0.isRanked)}
@@ -135,6 +122,7 @@ struct Launcher:View {
                 Button {tab="Launch log"} label:{Label("Launch log",systemImage:"terminal")}
             }.foregroundStyle(engine.failed ? redInk:muted).padding(.horizontal,26).frame(height:44).background(.black)
         }.buttonStyle(.plain).tint(redInk).background(Color(white:0.055).ignoresSafeArea())
+        .onChange(of:phase,initial:true){_,_ in refreshProfiles()}
         .modifier(DownloadActions(store:downloads,busy:engine.busy))
         .task {
             while !Task.isCancelled {
@@ -168,22 +156,43 @@ struct Launcher:View {
             }.disabled(engine.stopping || (!engine.busy && selected==nil))
             Text("PHILLIP LAUNCHER").tracking(2).font(.system(size:17,weight:.black)).italic()
             Spacer()
-            Button {draft=showCode;editing=true} label:{
+            Button {
+                refreshProfiles()
+                draft=identity.code
+                draftTag=identity.tag
+                editing=true
+            } label:{
                 HStack(spacing:11){
                     Image(systemName:"person.crop.circle.fill").font(.system(size:34))
                     VStack(alignment:.leading,spacing:3){
-                        Text(player.isEmpty ? "Local player":player).font(.headline)
-                        Text(showCode.isEmpty ? "Set connect code":showCode).font(.system(size:12,weight:.bold)).foregroundStyle(muted)
+                        Text(identity.tag.isEmpty ? "Local player":identity.tag).font(.headline)
+                        Text(identity.code.isEmpty ? "Set connect code":identity.code).font(.system(size:12,weight:.bold)).foregroundStyle(muted)
                     }
                     Image(systemName:"chevron.down").foregroundStyle(muted)
                 }
-            }.popover(isPresented:$editing){
+            }.lineLimit(1).frame(maxWidth:290,alignment:.trailing).popover(isPresented:$editing){
                 VStack(alignment:.leading,spacing:14){
-                    Text("Connect code").font(.headline)
-                    TextField("TAG#123",text:$draft).textFieldStyle(.roundedBorder)
-                    Text("Shown only in Phillip. Your Slippi account stays unchanged.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
-                    HStack{Button("Use Slippi"){code="";editing=false};Spacer();Button("Save"){code=draft.trimmingCharacters(in:.whitespacesAndNewlines).uppercased();editing=false}.keyboardShortcut(.defaultAction)}
-                }.buttonStyle(.bordered).frame(width:260).padding(20)
+                    Text("Player profile").font(.headline)
+                    LabeledContent("Connect code") {
+                        TextField("TAG#123",text:Binding(get:{draft},set:{new in
+                            let key=PlayerProfile.normalize(new)
+                            if key != PlayerProfile.normalize(draft) {draftTag=profiles.tags[key] ?? ""}
+                            draft=new
+                        }))
+                    }
+                    LabeledContent("Display tag"){TextField("Local player",text:$draftTag)}
+                    Text("Known codes fill in the tag. Edits only change this launcher.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+                    HStack {
+                        Button("Use Slippi"){code="";localTag="";refreshProfiles();editing=false}
+                        Spacer()
+                        Button("Save"){
+                            let choice=profiles.resolve(code:draft,tag:draftTag)
+                            code=choice == profiles.active ? "" : choice.code
+                            localTag=code.isEmpty ? "" : choice.tag
+                            editing=false
+                        }.disabled(PlayerProfile.normalize(draft).isEmpty).keyboardShortcut(.defaultAction)
+                    }
+                }.textFieldStyle(.roundedBorder).buttonStyle(.bordered).frame(width:300).padding(20)
             }
             Button{tab="Settings"} label:{Image(systemName:"gearshape").font(.title2).foregroundStyle(muted)}.help("Settings")
         }.padding(.horizontal,24).padding(.top,14).frame(height:84)
@@ -222,10 +231,10 @@ struct Launcher:View {
     }
     var setup:some View {
         VStack(alignment:.leading,spacing:0){
-            Signal().frame(height:116).overlay(alignment:.bottomLeading){
+            LinearGradient(colors:[Color(red:0.18,green:0.03,blue:0.06),Color(red:0.76,green:0.04,blue:0.13)],startPoint:.bottomLeading,endPoint:.topTrailing).frame(height:116).overlay(alignment:.bottomLeading){
                 VStack(alignment:.leading,spacing:5){
                     Text("P2    /    PHILLIP II").tracking(1.5).font(.system(size:11,weight:.heavy))
-                    Text(title(ai)).font(.system(size:32,weight:.black)).minimumScaleFactor(0.6).lineLimit(1).frame(width:192,alignment:.leading)
+                    Text(title(ai)).font(.system(size:32,weight:.black)).minimumScaleFactor(0.6).lineLimit(1).frame(maxWidth:.infinity,alignment:.leading)
                 }.padding(20)
             }
             VStack(alignment:.leading,spacing:11){
