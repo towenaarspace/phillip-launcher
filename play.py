@@ -74,23 +74,27 @@ def play():
                 if stop_file.exists():
                     stopped.set()
         threading.Thread(target=watch_stop, daemon=True).start()
-    exe, iso, home, model, fighter, device, digest, *color_args = sys.argv[1:]
-    if not os.access(exe, os.X_OK):
-        raise ValueError("Select Slippi Dolphin.app in Settings.")
-    if not iso or not Path(iso).is_file():
-        raise ValueError("Melee ISO missing. Open Settings and choose the Melee ISO.")
-    with open(iso, 'rb') as f:
-        if f.read(8) != b'GALE01\x00\x02':
-            raise ValueError("Choose an uncompressed Melee NTSC 1.02 ISO in Settings.")
-    logging.info("Selected Dolphin: %s", exe)
-    logging.info("Profile source: %s", home)
-    source = Path(home) / 'Config'
-    if not (source / 'Dolphin.ini').is_file():
-        raise ValueError("Choose the Dolphin User folder containing Config/Dolphin.ini.")
-    status("Loading the play engine…")
-    import certifi, melee
+    download_only = sys.argv[1:2] == ["--download"]
+    if download_only:
+        model, fighter, digest = sys.argv[2:]
+    else:
+        exe, iso, home, model, fighter, device, digest, *color_args = sys.argv[1:]
+        if not os.access(exe, os.X_OK):
+            raise ValueError("Select Slippi Dolphin.app in Settings.")
+        if not iso or not Path(iso).is_file():
+            raise ValueError("Melee ISO missing. Open Settings and choose the Melee ISO.")
+        with open(iso, 'rb') as f:
+            if f.read(8) != b'GALE01\x00\x02':
+                raise ValueError("Choose an uncompressed Melee NTSC 1.02 ISO in Settings.")
+        logging.info("Selected Dolphin: %s", exe)
+        logging.info("Profile source: %s", home)
+        source = Path(home) / 'Config'
+        if not (source / 'Dolphin.ini').is_file():
+            raise ValueError("Choose the Dolphin User folder containing Config/Dolphin.ini.")
+    status("Preparing download…" if download_only else "Loading the play engine…")
+    import certifi
     os.environ['SSL_CERT_FILE'] = certifi.where()
-    from slippi_ai import models, session, utils
+    from slippi_ai import models
     registry = runpy.run_path(str(Path(__file__).with_name('catalog.py')))
     path = Path(os.environ['PHILLIP_CACHE']).parent/'catalog-v1.json'
     entry = registry['selected'](path,model,digest)
@@ -108,6 +112,11 @@ def play():
         progress(0, info.size)
     path = models.download(info, progress=progress, cancel=stopped)
     if stopped.is_set(): return
+    if download_only:
+        status("Model ready · " + model)
+        return
+    import melee
+    from slippi_ai import session, utils
     status("Model ready · loading opponent…")
     logging.info("Verified %s · %s · %d frames", model, fighter, info.delay)
     def player():

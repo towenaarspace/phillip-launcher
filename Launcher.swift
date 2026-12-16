@@ -18,7 +18,7 @@ struct Cut:Shape {
     }
 }
 extension View {
-    func card()->some View {background(panel).clipShape(RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(line))}
+    func card(opacity:Double=1)->some View {background(panel.opacity(opacity)).clipShape(RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(line))}
 }
 struct Costume:Decodable {
     let name:String
@@ -39,32 +39,26 @@ struct Launcher:View {
     @AppStorage("model") var model="diamond"
     @AppStorage("rankedOnly") var rankedOnly=false
     @AppStorage("delay") var delay=0
-    @AppStorage("code") var code=""
-    @AppStorage("localTag") var localTag=""
-    @State private var profiles=Profiles()
-    @State private var draftTag=""
-    @Environment(\.scenePhase) private var phase
     @AppStorage("iso") var iso=""
     @AppStorage("dolphin") var dolphin=""
     @AppStorage("home") var home=""
     @AppStorage("device") var device="Auto"
-    @AppStorage("sortField") var sortField=SortField.updated
-    @AppStorage("descending") var descending=true
+    @AppStorage("sortField") var allSort=SortField.updated
+    @AppStorage("descending") var allDescending=true
+    @AppStorage("rankedSort") var rankedSort=SortField.rank
+    @AppStorage("rankedDescending") var rankedDescending=false
+    var sortField:SortField {rankedOnly ? rankedSort : allSort}
+    var descending:Bool {rankedOnly ? rankedDescending : allDescending}
     @State var costumePreferences=UserDefaults.standard.dictionary(forKey:"costumesByFighter") as? [String:Int] ?? [:]
-    @State var tab="Local play"
-    @State var editing=false
-    @State var draft=""
+    private enum Page { case play, settings, dataManagement }
+    @State private var page:Page = .play
+    @State private var showLog=false
     var exe:String {
         let path=dolphin.isEmpty ? detectedApp : dolphin
         return Bundle(path:path)?.executablePath ?? path
     }
     var profile:String {dolphinProfile(exe)}
     var disc:String {iso.isEmpty ? detectedISO : iso}
-    var identity:PlayerProfile {profiles.resolve(code:code,tag:localTag)}
-    func refreshProfiles() {
-        profiles = Profiles.read(settings:launcher.appendingPathComponent("Settings"),dolphin:slippi)
-        if localTag.isEmpty && PlayerProfile.normalize(code) == profiles.active.code && !code.isEmpty {code=""}
-    }
     var fighters:[String] {Set(engine.catalog.models.flatMap{$0.characters}).sorted{title($0)<title($1)}}
     var byFighter:[Model] {
         engine.catalog.models.filter{$0.characters.contains(ai) && (!rankedOnly || $0.isRanked)}
@@ -83,28 +77,15 @@ struct Launcher:View {
     var body:some View {
         VStack(spacing:0){
             header
-            HStack(spacing:28){
-                ForEach(["Local play","Downloads","Settings","Launch log"],id:\.self){item in
-                    Button {tab=item} label:{
-                        Text(item).font(.system(size:14,weight:.semibold)).foregroundStyle(tab==item ? .white:muted)
-                            .padding(.horizontal,4).frame(height:47).overlay(alignment:.bottom){if tab==item{Rectangle().fill(redInk).frame(height:2)}}
-                    }
-                }
-                Spacer()
-                if tab=="Local play" {
-                    Toggle("Ranked names only",isOn:$rankedOnly)
-                        .toggleStyle(.switch).controlSize(.small).font(.system(size:13,weight:.semibold))
-                        .disabled(engine.busy)
-                        .help("Show Bronze through Super Grandmaster. Hide legacy and specialist models.")
-                }
-            }.padding(.horizontal,26)
             Group {
-                if tab=="Local play" {
-                    HStack(spacing:16){setup.frame(width:320).card(); library.card()}.disabled(engine.busy)
-                } else if tab=="Downloads" {
-                    DownloadList(store:downloads,catalog:engine.catalog,busy:engine.busy).card()
-                } else if tab=="Settings" {settings.card()}
-                else {logs.card()}
+                switch page {
+                case .play:
+                    HStack(spacing:16){setup.frame(width:320).card(opacity:0.88); library.card(opacity:0.80)}.disabled(engine.busy)
+                case .settings:
+                    settings.card()
+                case .dataManagement:
+                    DownloadList(store:downloads,engine:engine).card()
+                }
             }.padding(.horizontal,26).padding(.vertical,18).frame(maxHeight:.infinity)
             HStack {
                 if let t=engine.transfer {
@@ -119,10 +100,18 @@ struct Launcher:View {
                     Text(engine.message).lineLimit(1).help(engine.message)
                 }
                 Spacer()
-                Button {tab="Launch log"} label:{Label("Launch log",systemImage:"terminal")}
             }.foregroundStyle(engine.failed ? redInk:muted).padding(.horizontal,26).frame(height:44).background(.black)
-        }.buttonStyle(.plain).tint(redInk).background(Color(white:0.055).ignoresSafeArea())
-        .onChange(of:phase,initial:true){_,_ in refreshProfiles()}
+        }.buttonStyle(.plain).tint(redInk).background {
+            ZStack {
+                Color(white:0.055)
+                if page == .play {
+                    RadialGradient(colors:[accent.opacity(0.36),.clear],center:UnitPoint(x:0.74,y:0.48),startRadius:20,endRadius:560)
+                    portrait.frame(width:480,height:560)
+                        .mask(LinearGradient(stops:[.init(color:.clear,location:0),.init(color:.white,location:0.18),.init(color:.white,location:0.72),.init(color:.clear,location:0.94)],startPoint:.top,endPoint:.bottom))
+                        .offset(x:232,y:52).opacity(0.68)
+                }
+            }.clipped().ignoresSafeArea()
+        }
         .modifier(DownloadActions(store:downloads,busy:engine.busy))
         .task {
             while !Task.isCancelled {
@@ -141,11 +130,11 @@ struct Launcher:View {
     }
     var header:some View {
         HStack(spacing:17){
-            Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:48,height:48)
+            UpdateButton()
             Button {
                 if engine.busy {engine.stop()}
                 else if let m=selected {
-                    tab="Local play"
+                    page = .play
                     let executable = exe
                     engine.start([executable,disc,home.isEmpty ? dolphinProfile(executable):home,m.name,ai,device,m.sha256,String(costumeIndex)])
                 }
@@ -154,47 +143,21 @@ struct Launcher:View {
                     .font(.system(size:17,weight:.heavy)).frame(width:150,height:42)
                     .background(LinearGradient(colors:[redInk,Color(red:0.77,green:0.01,blue:0.09)],startPoint:.leading,endPoint:.trailing),in:Cut())
             }.disabled(engine.stopping || (!engine.busy && selected==nil))
-            Text("PHILLIP LAUNCHER").tracking(2).font(.system(size:17,weight:.black)).italic()
             Spacer()
-            Button {
-                refreshProfiles()
-                draft=identity.code
-                draftTag=identity.tag
-                editing=true
-            } label:{
-                HStack(spacing:11){
-                    Image(systemName:"person.crop.circle.fill").font(.system(size:34))
-                    VStack(alignment:.leading,spacing:3){
-                        Text(identity.tag.isEmpty ? "Local player":identity.tag).font(.headline)
-                        Text(identity.code.isEmpty ? "Set connect code":identity.code).font(.system(size:12,weight:.bold)).foregroundStyle(muted)
-                    }
-                    Image(systemName:"chevron.down").foregroundStyle(muted)
+            if page == .play {
+                Toggle("Ranked Models Only",isOn:$rankedOnly)
+                    .toggleStyle(.switch).controlSize(.small).font(.system(size:13,weight:.semibold))
+                    .disabled(engine.busy)
+                    .help("Show Bronze through Super Grandmaster. Hide legacy and specialist models.")
+                Button {page = .settings} label:{
+                    Image(systemName:"gearshape").font(.title2).foregroundStyle(muted)
+                }.help("Settings").accessibilityLabel("Settings")
+            } else {
+                if page == .dataManagement {
+                    Button {page = .settings} label:{Label("Settings",systemImage:"chevron.left")}
                 }
-            }.lineLimit(1).frame(maxWidth:290,alignment:.trailing).popover(isPresented:$editing){
-                VStack(alignment:.leading,spacing:14){
-                    Text("Player profile").font(.headline)
-                    LabeledContent("Connect code") {
-                        TextField("TAG#123",text:Binding(get:{draft},set:{new in
-                            let key=PlayerProfile.normalize(new)
-                            if key != PlayerProfile.normalize(draft) {draftTag=profiles.tags[key] ?? ""}
-                            draft=new
-                        }))
-                    }
-                    LabeledContent("Display tag"){TextField("Local player",text:$draftTag)}
-                    Text("Known codes fill in the tag. Edits only change this launcher.").foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
-                    HStack {
-                        Button("Use Slippi"){code="";localTag="";refreshProfiles();editing=false}
-                        Spacer()
-                        Button("Save"){
-                            let choice=profiles.resolve(code:draft,tag:draftTag)
-                            code=choice == profiles.active ? "" : choice.code
-                            localTag=code.isEmpty ? "" : choice.tag
-                            editing=false
-                        }.disabled(PlayerProfile.normalize(draft).isEmpty).keyboardShortcut(.defaultAction)
-                    }
-                }.textFieldStyle(.roundedBorder).buttonStyle(.bordered).frame(width:300).padding(20)
+                Button("Done"){page = .play}.buttonStyle(.bordered).keyboardShortcut(.cancelAction)
             }
-            Button{tab="Settings"} label:{Image(systemName:"gearshape").font(.title2).foregroundStyle(muted)}.help("Settings")
         }.padding(.horizontal,24).padding(.top,14).frame(height:84)
         .background(LinearGradient(colors:[Color(red:0.32,green:0.015,blue:0.05),Color(red:0.095,green:0.025,blue:0.035)],startPoint:.leading,endPoint:.trailing).ignoresSafeArea())
     }
@@ -229,14 +192,27 @@ struct Launcher:View {
             }
         }
     }
+    var portrait:Portrait {Portrait(fighter:ai,costume:costumeIndex)}
+    var accent:Color {costumes.indices.contains(costumeIndex) ? costumes[costumeIndex].swatch : redInk}
+    func download(_ item:Model) {
+        model=item.name
+        engine.start(["--download",item.name,ai,item.sha256])
+    }
     var setup:some View {
         VStack(alignment:.leading,spacing:0){
-            LinearGradient(colors:[Color(red:0.18,green:0.03,blue:0.06),Color(red:0.76,green:0.04,blue:0.13)],startPoint:.bottomLeading,endPoint:.topTrailing).frame(height:116).overlay(alignment:.bottomLeading){
-                VStack(alignment:.leading,spacing:5){
-                    Text("P2    /    PHILLIP II").tracking(1.5).font(.system(size:11,weight:.heavy))
-                    Text(title(ai)).font(.system(size:32,weight:.black)).minimumScaleFactor(0.6).lineLimit(1).frame(maxWidth:.infinity,alignment:.leading)
-                }.padding(20)
-            }
+            LinearGradient(colors:[Color(red:0.22,green:0.025,blue:0.04),accent.opacity(0.72)],startPoint:.leading,endPoint:.trailing)
+                .frame(height:116)
+                .overlay(alignment:.topTrailing) {
+                    portrait.frame(width:146,height:188,alignment:.topTrailing)
+                }
+                .clipped()
+                .overlay(LinearGradient(stops:[.init(color:.black.opacity(0.6),location:0),.init(color:.black.opacity(0.44),location:0.49),.init(color:.clear,location:0.69)],startPoint:.leading,endPoint:.trailing))
+                .overlay(alignment:.leading){
+                    VStack(alignment:.leading,spacing:6){
+                        Text("P2    /    PHILLIP II").tracking(1.5).font(.system(size:11,weight:.heavy))
+                        Text(title(ai)).font(.system(size:30,weight:.black)).minimumScaleFactor(0.56).lineLimit(2)
+                    }.frame(width:157,alignment:.leading).padding(.leading,18)
+                }
             VStack(alignment:.leading,spacing:11){
                 choice("AI character",value:title(ai)){
                     ForEach(fighters,id:\.self){f in Button(title(f)){ai=f}}
@@ -266,8 +242,14 @@ struct Launcher:View {
     }
     func heading(_ field:SortField,width:CGFloat?=nil)->some View {
         Button {
-            descending = sortField == field ? !descending : field.descendingFirst
-            sortField = field
+            let reverse = sortField == field ? !descending : field.descendingFirst
+            if rankedOnly {
+                rankedDescending=reverse
+                rankedSort=field
+            } else {
+                allDescending=reverse
+                allSort=field
+            }
         } label:{
             HStack(spacing:4){
                 Text(field.rawValue.uppercased())
@@ -294,7 +276,7 @@ struct Launcher:View {
                 }.disabled(engine.checking).help("Check Hugging Face for compatible models. No weights are downloaded.")
             }.padding(.horizontal,20).frame(height:54)
             HStack(spacing:10) {
-                heading(.model)
+                heading(rankedOnly ? .rank : .model)
                 Spacer()
                 heading(.updated,width:96)
                 heading(.size,width:78)
@@ -323,15 +305,22 @@ struct Launcher:View {
             if let m=selected {
                 VStack(alignment:.leading,spacing:6){
                     HStack{
+                        RankBadge(model:m)
                         Text(m.label).font(.headline).lineLimit(1)
                         Spacer()
                         if let t=engine.transfer {
                             Text("Downloading · \(t.percent)%").monospacedDigit().foregroundStyle(redInk)
                         } else {
                             let local=m.cached
-                            Label((local ? "Cached · ":"Download on Play · ")+megabytes(m.size),
-                                  systemImage:local ? "checkmark.circle":"arrow.down.circle")
-                                .foregroundStyle(local ? muted:redInk).fixedSize()
+                            if local {
+                                Label("Cached · "+megabytes(m.size),systemImage:"checkmark.circle").foregroundStyle(muted).fixedSize()
+                            } else {
+                                Button {download(m)} label:{
+                                    Label("Download · "+megabytes(m.size),systemImage:"arrow.down.circle.fill")
+                                        .font(.system(size:13,weight:.bold)).padding(.horizontal,12).padding(.vertical,6)
+                                        .background(redInk.opacity(0.15),in:RoundedRectangle(cornerRadius:7))
+                                }.foregroundStyle(redInk).fixedSize().help("Download without starting Dolphin")
+                            }
                             if let file=downloads.entry(m) {
                                 Button {downloads.reveal(file)} label:{Image(systemName:"folder")}.help("Show in Finder")
                                 Button {downloads.pending=file} label:{Image(systemName:"trash").foregroundStyle(redInk)}.help("Move to Trash")
@@ -348,13 +337,14 @@ struct Launcher:View {
         return Button {model=m.name} label:{
             HStack(spacing:10){
                 Image(systemName:picked ? "checkmark.circle.fill":"circle").foregroundStyle(picked ? redInk:Color(white:0.4))
+                RankBadge(model:m)
                 Text(m.label).fontWeight(picked ? .bold:.medium).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength:0)
                 Text(m.updateDate).monospacedDigit().frame(width:96,alignment:.trailing).foregroundStyle(muted)
                 Text(megabytes(m.size)).monospacedDigit().frame(width:78,alignment:.trailing)
                 Image(systemName:local ? "checkmark.circle.fill":"arrow.down.circle")
                     .foregroundStyle(local ? redInk:muted).frame(width:68)
-                    .help(local ? "Cached on this Mac":"Downloads automatically on Play")
+                    .help(local ? "Cached on this Mac":"Select to download or press Play")
                 Text("\(m.delay) fr").frame(width:57,alignment:.trailing).foregroundStyle(muted)
                 Text(m.ratings?[ai].map{String($0)} ?? "—").monospacedDigit().frame(width:66,alignment:.trailing)
             }.padding(.horizontal,14).frame(height:36).background(picked ? redInk.opacity(0.17):Color.clear,in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
@@ -365,6 +355,7 @@ struct Launcher:View {
                 Button("Move to Trash",systemImage:"trash",role:.destructive){downloads.pending=item}
                     .disabled(engine.busy)
             } else {
+                Button("Download model",systemImage:"arrow.down.circle"){download(m)}.disabled(engine.busy)
                 Button("Open Models Folder",systemImage:"folder"){downloads.reveal()}
             }
         }
@@ -386,20 +377,32 @@ struct Launcher:View {
     }
     var settings:some View {
         VStack(alignment:.leading,spacing:18){
-            Text("Game files & controller").font(.title2.bold())
-            pathRow(dolphin.isEmpty ? "Slippi Dolphin  ·  Follows Slippi Launcher" : "Slippi Dolphin  ·  Manual", $dolphin,detectedApp)
-            pathRow("Melee ISO  ·  NTSC 1.02",$iso,detectedISO)
-            pathRow("Dolphin User folder",$home,profile,folder:true)
-            Picker("Port 1",selection:$device){Text("Use Dolphin settings").tag("Auto");Text("GameCube adapter").tag("Adapter");Text("Standard controller").tag("Standard")}.frame(width:330)
+            HStack {
+                Text("Game files & controller").font(.title2.bold())
+                Spacer()
+                Button {page = .dataManagement} label:{
+                    Label("Data Management",systemImage:"externaldrive")
+                }.buttonStyle(.bordered)
+                Button {showLog=true} label:{Label("Launch log",systemImage:"terminal")}.buttonStyle(.bordered)
+            }
+            Group {
+                pathRow(dolphin.isEmpty ? "Slippi Dolphin  ·  Follows Slippi Launcher" : "Slippi Dolphin  ·  Manual", $dolphin,detectedApp)
+                pathRow("Melee ISO  ·  NTSC 1.02",$iso,detectedISO)
+                pathRow("Dolphin User folder",$home,profile,folder:true)
+                Picker("Port 1",selection:$device){Text("Use Dolphin settings").tag("Auto");Text("GameCube adapter").tag("Adapter");Text("Standard controller").tag("Standard")}.frame(width:330)
+            }.disabled(engine.busy)
             Text("Phillip uses a temporary copy of your configuration for each session. Close any other games using the same adapter.").foregroundStyle(muted)
             Spacer()
             Button("Show Phillip files in Finder"){try? fm.createDirectory(at:root,withIntermediateDirectories:true);NSWorkspace.shared.open(root)}.foregroundStyle(redInk)
-        }.padding(26).disabled(engine.busy)
+        }.padding(26)
+        .sheet(isPresented:$showLog){logs.frame(width:860,height:440)}
     }
     var logs:some View {
         VStack(alignment:.leading,spacing:12){
-            HStack{Text("Launch log").font(.title2.bold());Spacer();Button("Copy log"){NSPasteboard.general.clearContents();NSPasteboard.general.setString(engine.log,forType:.string)}.buttonStyle(.bordered)}
-            ScrollView{Text(engine.log.isEmpty ? "Press Play to start a session.":engine.log).textSelection(.enabled).font(.system(size:12,design:.monospaced)).frame(maxWidth:.infinity,alignment:.leading)}.defaultScrollAnchor(.bottom)
+            HStack{Text("Launch log").font(.title2.bold());Spacer();Button("Copy log"){NSPasteboard.general.clearContents();NSPasteboard.general.setString(engine.log,forType:.string)}.buttonStyle(.bordered)
+                Button("Done"){showLog=false}.keyboardShortcut(.cancelAction).buttonStyle(.borderedProminent)
+            }
+            ScrollView{Text(engine.log.isEmpty ? "The log will appear when you download a model or start a match.":engine.log).textSelection(.enabled).font(.system(size:12,design:.monospaced)).frame(maxWidth:.infinity,alignment:.leading)}.defaultScrollAnchor(.bottom)
         }.padding(22)
     }
 }

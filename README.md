@@ -12,7 +12,9 @@ Install and configure Slippi Launcher, run Melee once, and verify your controlle
 
 Download the Apple Silicon ZIP, extract it, and move **Phillip Launcher.app** to Applications. This is a locally signed test build without Apple notarization. It targets macOS 14 or later. Testing so far covers an M2 Max on macOS 27. The selected Slippi build may require Rosetta.
 
-### Windows x64
+### Windows x64 (test build)
+
+The Windows layout uses a portrait preview, a color menu and a Settings button. Use Settings for Data Management and Launch log. Files removed through the launcher go to the Recycle Bin.
 
 Download the Windows ZIP and use **Extract All** into a short folder such as `C:\Games\Phillip`. Open **Phillip.exe**. Keep the engine folder next to it. The launcher is unsigned and bundles Python and ONNX Runtime. You may need the [Microsoft Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). You do not need to install Python.
 
@@ -25,35 +27,41 @@ If auto-detection misses a custom Slippi install, open **Settings** and choose t
 3. In Dolphin, join on port 1, choose your fighter and press Start. Select the stage in-game. Phillip controls port 2.
 4. Use **Stop** in the launcher to end the session.
 
-The two-frame Slippi input delay is separate from the AI's trained reaction delay. Settings lets you override the Dolphin executable, User folder, disc image and controller. The Mac header follows the active Slippi account when the launcher comes into focus. Click it to edit the connect code and tag locally. Known codes fill in the tag from local profiles. Choose **Use Slippi** to resume automatic updates. It does not change your Slippi login or start online play.
+The two-frame Slippi input delay is separate from the AI's trained reaction delay. Settings lets you override the Dolphin executable, User folder, disc image and controller. Local play requires no Slippi login. The Mac launcher bundles the [Melee CSProject](https://github.com/AeonSSB/Melee-CSProject/tree/92b84b2574bba6409ed9fb7d4c20b55fc084451f) HD Melee pose portraits by AeonSSB and contributors. Portraits follow the selected fighter and costume. The 408 × 564 WebP files retain the original dimensions and transparency (cwebp quality 93). [Slippi](https://slippi.gg/) rank badges use Division III artwork for Bronze through Master and the Grand Master badge for GM, Super GM and legacy GM v1. Badges reflect model names, independent of matchup ratings.
 
-On Mac, switch on **Ranked names only** to show Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster and Super Grandmaster. The filter remembers your preference. Turn it off to see legacy and matchup-specific models again.
+Choose **Download** below the model list or right-click an uncached model and choose **Download model**. The Mac launcher verifies the file without opening Dolphin or requiring a disc image. Use **Stop** to cancel.
+
+Switch on **Ranked Models Only** to show Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster and Super Grandmaster. The filter remembers your preference. Turn it off to see legacy and matchup-specific models again.
 
 Click a column heading to sort by model, update date, file size, cache status, delay or rating. Click again to reverse order. Updated shows the UTC date of the last Hugging Face file change for that exact model hash. If a file date is unavailable, the list shows a dash.
 
-### Manage downloads on Mac
+### Manage downloads
 
-Use **Downloads** to see file sizes and total model storage across all fighters. **Open Models Folder** opens the cache in Finder. **Show in Finder** selects a specific file. You can also right-click a cached model in Local play.
+Open Settings and choose **Data Management** to see file sizes and total model storage across all fighters. **Open Models Folder** opens the cache in Finder. **Show in Finder** selects a specific file. You can also right-click a cached model in Local play.
 
-**Move to Trash** asks for confirmation and moves just that file. Stop an active session before removing downloads. Finder changes are detected automatically. Use the circular arrow in Downloads to rescan immediately. If you delete a current model, it stays in the catalog and downloads again the next time you play it. Older versions outside the catalog may only be recoverable through Finder’s **Put Back** command.
+**Move to Trash** on Mac or **Remove selected** on Windows asks for confirmation and moves just that file. Stop an active session before removing downloads. Finder changes are detected automatically. **Update Cache** rescans local files and checks for newer or incomplete downloads. Confirm the size to download them. Previous versions remain on disk. **Clear Cache** moves all listed models and partial downloads to Trash after confirmation. Preferences and Slippi files stay in place. If you delete a current model, it stays in the catalog and downloads again the next time you play it. Older versions outside the catalog may only be recoverable through Finder’s **Put Back** command.
 
-### AI colors on Mac
+### AI colors
 
-Select a swatch under **AI color**. Phillip remembers a separate choice for each fighter. The circles approximate the main costume colors. Hover to see the costume name. For a mirror match, Melee reserves a costume already taken by the other player. Wait for the P2 color to settle before pressing Start.
+Select a swatch on Mac or use the **AI color** menu on Windows. Phillip remembers a separate choice for each fighter. The circles approximate the main costume colors. Hover to see the costume name. For a mirror match, Melee reserves a costume already taken by the other player. Wait for the P2 color to settle before pressing Start.
 
 Costume IDs follow the [Slippi character table](https://github.com/project-slippi/slippi-js/blob/a11acabbed5c991b6c8d461926b90ee01688b4ef/src/common/melee/characters.json). Labels also reference [Melee alternate costumes](https://www.ssbwiki.com/Alternate_costume_(SSBM)). Local selection reads both players’ costumes using the temporary profile’s menu reporting code and taps X or Y on port 2. See the [Melee menu implementation](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/mn/mncharsel.c) and the [menu data layout](https://github.com/doldecomp/melee/blob/cf1955f4cc84b60289d83509cea5031749318946/src/melee/mn/types.h). Run `python check_costumes.py` to simulate selection with the pinned backend. These tests do not run Dolphin.
+
+### Checking for app updates
+
+Click the white Fox beside Play to check GitHub for a newer stable release for your platform. If one is available, open the release page to download it. This check runs only when clicked and never installs software. Set CFBundleShortVersionString in Info.plist to match the release tag without the leading v before packaging.
 
 ### Keeping models current
 
 Phillip checks the official Hugging Face index at startup and hourly while idle. Click **Refresh** for a check on demand. The count shows how many compatible models match the current filters out of the catalog total. The timestamp shows the last successful check in local time. Only metadata is requested during refresh. You can still play cached models while offline. A failed update keeps the last valid catalog or the bundled snapshot on first use.
 
-New or changed model files are downloaded only when selected for play. The launcher matches the selection by name and SHA-256, so an update cannot silently substitute different weights. Older cached files are retained.
+New or changed model files are downloaded when you choose Download or Play. The launcher matches the selection by name and SHA-256, so an update cannot silently substitute different weights. Older cached files are retained.
 
 The launcher copies the selected profile's saved Dolphin window layout and respects the fullscreen preference. If the saved display is disconnected, Dolphin may choose another screen. To change the saved layout, move the normal Slippi game window and close Dolphin normally, then start a new Phillip session.
 
 ### Data and troubleshooting
 
-On macOS, the engine, cached models and latest launch log live in `~/Library/Application Support/Phillip II`. The launcher reads Slippi settings and uses temporary copies of selected configuration files, enabled Melee codes and the standard save. Check **Launch log** if startup fails. Remove personal file paths before sharing logs.
+On macOS, the engine, cached models and latest launch log live in `~/Library/Application Support/Phillip II`. The launcher reads Slippi settings and uses temporary copies of selected configuration files, enabled Melee codes and the standard save. Check **Settings → Launch log** if startup fails. Remove personal file paths before sharing logs.
 
 ## Build from source
 

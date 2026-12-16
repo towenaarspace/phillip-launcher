@@ -46,7 +46,11 @@ struct LocalModel: Equatable, Identifiable {
 
     init(base:URL=modelFolder) {self.base=base}
     var total:Int {files.reduce(0){$0+$1.bytes}}
-    func entry(_ model:Model)->LocalModel? { files.first{$0.id==model.file.path} }
+    private func matches(_ item:LocalModel, _ model:Model) -> Bool {
+        let file=item.partial ? item.file.deletingPathExtension() : item.file
+        return item.version == String(model.sha256.prefix(16)) && file.lastPathComponent == (model.url as NSString).lastPathComponent
+    }
+    func entry(_ model:Model)->LocalModel? { files.first{!$0.partial && matches($0,model)} }
 
     func watch(_ folder:URL) {
         // Leave descriptor headroom for the UI and runtime on very large caches.
@@ -106,6 +110,31 @@ struct LocalModel: Equatable, Identifiable {
             problem="Unable to open the Models folder."
         }
     }
+    func updates(in catalog:Catalog)->[Model] {
+        var names=Set<String>()
+        for item in files {
+            let filename=item.partial ? item.file.deletingPathExtension() : item.file
+            let info=filename.deletingLastPathComponent().appendingPathComponent("info.json")
+            if let current=catalog.models.first(where:{matches(item,$0)}) {
+                names.insert(current.name)
+            } else if (try? fm.attributesOfItem(atPath:info.path)[.type] as? FileAttributeType) == .typeRegular,
+                      field(info,"sha256").hasPrefix(item.version),
+                      URL(string:field(info,"url"))?.lastPathComponent==filename.lastPathComponent {
+                names.insert(field(info,"name"))
+            }
+        }
+        return catalog.models.filter {names.contains($0.name) && !$0.characters.isEmpty && entry($0)?.bytes != $0.size}
+    }
+
+    func clear(_ snapshot:[LocalModel],move:(URL)throws->Void = {try fm.trashItem(at:$0,resultingItemURL:nil)}) {
+        var skipped=0
+        for item in snapshot {
+            do {try item.remove(under:base,move:move)}
+            catch {skipped+=1}
+        }
+        scan()
+        if skipped>0 {problem="Skipped \(skipped) changed, missing or inaccessible file(s)."}
+    }
     func trash(_ item:LocalModel) {
         defer {scan()}
         do {
@@ -119,15 +148,32 @@ struct LocalModel: Equatable, Identifiable {
 
 struct DownloadList:View {
     @ObservedObject var store:Downloads
-    let catalog:Catalog
-    let busy:Bool
+    @ObservedObject var engine:Engine
+    private var catalog:Catalog {engine.catalog}
+    private var busy:Bool {engine.busy}
+    @State private var clearing=[LocalModel]()
+    @State private var updating=[Model]()
+    @State private var awaitingCheck=false
+    @State private var feedback=""
     var body:some View {
         VStack(spacing:0) {
             HStack(spacing:14) {
-                Text("Downloaded models").font(.title2.bold())
+                Text("Data Management").font(.title2.bold())
                 Text("\(store.files.count) \(store.files.count == 1 ? "file":"files")  ·  \(megabytes(store.total))").foregroundStyle(muted)
                 Spacer()
-                Button {store.scan()} label:{Image(systemName:"arrow.clockwise")}.help("Rescan models on disk")
+                Button {
+                    store.scan()
+                    feedback=""
+                    awaitingCheck=true
+                    engine.checkCatalog()
+                } label:{Label(awaitingCheck ? "Checking…" : "Update Cache",systemImage:"arrow.clockwise")}
+                    .buttonStyle(.bordered).disabled(busy || engine.checking)
+                    .help("Rescan the cache and check downloaded models for updates")
+                Button {
+                    store.scan()
+                    clearing=store.files
+                } label:{Label("Clear Cache",systemImage:"trash").foregroundStyle(redInk)}
+                    .buttonStyle(.bordered).disabled(busy || awaitingCheck || store.files.isEmpty)
                 Button {store.reveal()} label:{Label("Open Models Folder",systemImage:"folder")}.buttonStyle(.bordered)
             }.padding(20)
             Divider()
@@ -135,7 +181,7 @@ struct DownloadList:View {
                 VStack(spacing:12) {
                     Image(systemName:"arrow.down.circle").font(.system(size:34)).foregroundStyle(redInk)
                     Text("No downloaded models").font(.title3.bold())
-                    Text("Choose a model in Local play and press Play to download it.").foregroundStyle(muted)
+                    Text("Select a model on the main screen and click Download or Play.").foregroundStyle(muted)
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)
             } else {
                 ScrollView {
@@ -149,16 +195,44 @@ struct DownloadList:View {
             }
             HStack {
                 Image(systemName:busy ? "lock":"info.circle")
-                Text(busy ? "Stop the session before removing a model." : "Removing a download keeps the model in the catalog. Play downloads it again.")
+                Text(busy ? "Stop the session before changing the cache." : (feedback.isEmpty ? "Clearing the cache moves model files to Trash. You can download them again at any time." : feedback))
                 Spacer()
             }.foregroundStyle(muted).padding(18).background(.black.opacity(0.18))
+        }
+        .onChange(of:engine.checking){_,checking in
+            guard awaitingCheck && !checking else {return}
+            awaitingCheck=false
+            store.scan()
+            if engine.checkFailed {feedback="Local files refreshed. Couldn’t check for updates online."}
+            else if busy {feedback="Check again after the active session ends."}
+            else {
+                updating=store.updates(in:catalog)
+                if updating.isEmpty {feedback="Cache refreshed. No model updates available."}
+            }
+        }
+        .onChange(of:busy){_,_ in feedback=""}
+        .alert("Clear model cache?",isPresented:Binding(get:{!clearing.isEmpty},set:{if !$0 {clearing=[]}}),presenting:clearing){snapshot in
+            Button("Cancel",role:.cancel){}
+            Button("Move to Trash",role:.destructive){if !busy {store.clear(snapshot)}}.disabled(busy)
+        } message:{snapshot in
+            Text("Move \(snapshot.count) model file(s) (\(megabytes(snapshot.reduce(0){$0+$1.bytes}))) to Trash, including partial downloads? Your settings and Slippi files will stay in place.")
+        }
+        .alert("Update cached models?",isPresented:Binding(get:{!updating.isEmpty},set:{if !$0 {updating=[]}}),presenting:updating){items in
+            Button("Cancel",role:.cancel){}
+            Button("Download"){if !busy {engine.updateCache(items)}}.disabled(busy)
+        } message:{items in
+            Text("Download \(items.count) updated or incomplete model(s) (\(megabytes(items.reduce(0){$0+$1.size})))? Older versions stay available until you remove them.")
         }
     }
     func downloadRow(_ entry:LocalModel)->some View {
         let model=catalog.models.first{$0.file.path==entry.id}
         let state=entry.partial ? "Partial download" : (model==nil ? "Outside current catalog" : (model?.size==entry.bytes ? "Cached":"Incomplete"))
         return HStack(spacing:16){
-            Image(systemName:entry.partial ? "arrow.down.circle":"cpu").font(.title2).foregroundStyle(redInk)
+            if let model, RankBadge.key(model.name) != nil {
+                RankBadge(model:model,size:30)
+            } else {
+                Image(systemName:entry.partial ? "arrow.down.circle":"cpu").font(.title2).foregroundStyle(redInk)
+            }
             VStack(alignment:.leading,spacing:5){
                 Text(model?.label ?? entry.name).font(.headline).lineLimit(1)
                 Text("\(state)  ·  \(entry.version.prefix(8))  ·  \(entry.modified.formatted(date:.abbreviated,time:.shortened))").font(.callout).foregroundStyle(muted)

@@ -19,7 +19,7 @@ class Launcher {
                 return child.ExitCode;
             }
         } catch (Exception e) {
-            if (!test) MessageBox.Show(e.Message, "Phillip II");
+            if (!test) MessageBox.Show(e.Message, "Phillip Launcher");
             return 1;
         }
     }

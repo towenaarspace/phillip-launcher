@@ -1,5 +1,5 @@
 import AppKit
-let artwork = NSImage(contentsOfFile: "Phillip.png")!
+let artwork = NSImage(contentsOfFile: "FoxMark.svg")!
 let dir=URL(fileURLWithPath:".build/Phillip.iconset")
 try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
 for n in [16,32,128,256,512] {
@@ -12,10 +12,19 @@ for n in [16,32,128,256,512] {
     ctx.scaleBy(x:CGFloat(s)/100,y:CGFloat(s)/100)
     let box=NSBezierPath(roundedRect:NSRect(x:5,y:5,width:90,height:90),xRadius:21,yRadius:21)
     box.addClip()
-    NSColor.black.setFill()
-    box.fill()
+    let bright=NSColor(srgbRed:1,green:0.22,blue:0.26,alpha:1)
+    let deep=NSColor(srgbRed:0.79,green:0.025,blue:0.095,alpha:1)
+    NSGradient(starting:deep,ending:bright)!.draw(in:box,angle:90)
+    if s>=32 {
+        NSColor.white.withAlphaComponent(0.94).setStroke()
+        let inset=NSBezierPath(roundedRect:NSRect(x:10,y:10,width:80,height:80),xRadius:16,yRadius:16)
+        inset.lineWidth=s<64 ? 2.3:1.65
+        inset.stroke()
+    }
     NSGraphicsContext.current!.imageInterpolation = .high
-    artwork.draw(in: NSRect(x: 8, y: 8, width: 84, height: 84))
+    let width:CGFloat = s<32 ? 81:65
+    let height=width*11/12
+    artwork.draw(in:NSRect(x:50-width/2,y:50-height/2,width:width,height:height))
     NSGraphicsContext.restoreGraphicsState()
     let filename="icon_\(n)x\(n)"+(scale==2 ? "@2x":"")+".png"
     try bitmap.representation(using:.png,properties:[:])!.write(to:dir.appendingPathComponent(filename))

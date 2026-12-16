@@ -56,9 +56,11 @@ struct Model: Decodable {
     let ratings:[String:Int]?
     let file_updated:String?
     var updateDate:String {file_updated.map{String($0.prefix(10))} ?? "—"}
-    var file:URL {modelFolder.appendingPathComponent("\(sha256.prefix(16))/\((url as NSString).lastPathComponent)")}
+    var file:URL {file(in:modelFolder)}
+    func file(in folder:URL)->URL {folder.appendingPathComponent("\(sha256.prefix(16))/\((url as NSString).lastPathComponent)")}
     var cached:Bool {LocalModel.inspect(file,under:modelFolder)?.bytes == size}
     // Match exact names so versioned predecessors and rated specialists stay hidden.
+    static let tiers = ["bronze","silver","gold","plat","diamond","master","gm","super-gm"]
     static let ranks = ["bronze":"Bronze", "silver":"Silver", "gold":"Gold",
                         "plat":"Platinum", "diamond":"Diamond", "master":"Master",
                         "gm":"Grandmaster", "super-gm":"Super Grandmaster"]
@@ -68,7 +70,7 @@ struct Model: Decodable {
     }
 }
 enum SortField:String,CaseIterable {
-    case model="Model", updated="Updated", size="Size", cached="Cached", delay="Delay", rating="Rating"
+    case rank="Rank", model="Model", updated="Updated", size="Size", cached="Cached", delay="Delay", rating="Rating"
     var descendingFirst:Bool { self == .updated || self == .rating || self == .cached }
     func order(_ items:[Model], fighter:String, descending:Bool) -> [Model] {
         let local = self == .cached ? Set(items.filter{$0.cached}.map{$0.name}) : Set<String>()
@@ -81,6 +83,7 @@ enum SortField:String,CaseIterable {
         return items.sorted { a,b in
             let first:Bool?
             switch self {
+            case .rank: first=compare(Model.tiers.firstIndex(of:a.name),Model.tiers.firstIndex(of:b.name))
             case .model: first=compare(a.label.lowercased(),b.label.lowercased())
             case .updated: first=compare(a.file_updated,b.file_updated)
             case .size: first=compare(a.size,b.size)
@@ -245,7 +248,18 @@ enum Runtime {
         }
     }
     func start(_ args:[String]){
+        runJobs([args])
+    }
+    func updateCache(_ models:[Model]){
+        runJobs(models.compactMap { model in
+            guard let fighter=model.characters.first else {return nil}
+            return ["--download",model.name,fighter,model.sha256]
+        })
+    }
+    private func runJobs(_ jobs:[[String]]){
+        guard let args=jobs.first else {return}
         guard !busy else{return}
+        let downloadOnly=args.first=="--download"
         busy=true; failed=false; stopping=false; pending=""; offset=0; log=""
         message="Preparing Phillip…"
         Task {
@@ -254,7 +268,7 @@ enum Runtime {
                 transfer=nil
                 busy=false
                 if let deferred {applyCatalog(deferred);self.deferred=nil}
-                if stopping {message="Match stopped"; failed=false}
+                if stopping {message=downloadOnly ? "Download stopped":"Match stopped"; failed=false}
                 stopping=false
             }
             do {
@@ -264,11 +278,20 @@ enum Runtime {
                 message="Preparing bundled engine…"
                 let python=try await self.python()
                 if stopping {return}
-                message="Starting engine…"
-                let rc=try await run(python,["-IBu",resources.appendingPathComponent("play.py").path]+args)
-                failed=rc != 0
-                if !failed {message="Match ended"}
-                else if !(log.split(separator:"\n").last?.hasPrefix("@@ ") ?? false){message="Engine exited (\(rc)). See Launch log."}
+                for (index,job) in jobs.enumerated() {
+                    if stopping {return}
+                    message=downloadOnly ? "Downloading "+job[1] : "Starting engine…"
+                    let rc=try await run(python,["-IBu",resources.appendingPathComponent("play.py").path]+job)
+                    if rc != 0 {
+                        failed=true
+                        if !(log.split(separator:"\n").last?.hasPrefix("@@ ") ?? false) {
+                            message="Engine exited (\(rc)). See Settings → Launch log."
+                        }
+                        return
+                    }
+                    if index+1 < jobs.count {transfer=nil}
+                }
+                message=jobs.count>1 ? "Cache updated · \(jobs.count) models" : (downloadOnly ? "Model ready · "+args[1]:"Match ended")
             } catch {failed=true; message=error.localizedDescription; log+="\n"+message}
         }
     }

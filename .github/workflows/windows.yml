@@ -17,15 +17,17 @@ jobs:
           architecture: x64
       - name: Build pinned engine and portable runtime
         run: |
-          python -m pip wheel -w .build/wheels -r requirements.txt "git+https://github.com/vladfi1/slippi-ai.git@4344e9d66452acd7789d3920ddfb985ade4f9df0"
+          python -m pip install pillow==11.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip wheel -w .build/wheels Send2Trash==1.8.3 -r requirements.txt "git+https://github.com/vladfi1/slippi-ai.git@4344e9d66452acd7789d3920ddfb985ade4f9df0"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python windows/package.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          .\.build\Phillip-II-Windows-x64\engine\python.exe -IB check_catalog.py
+          .\.build\Phillip-Launcher-Windows-x64\engine\python.exe -IB check_catalog.py
       - name: Compile and smoke test the launcher
         run: |
-          $dir = ".build\Phillip-II-Windows-x64"
-          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 "/out:$dir\Phillip.exe" .\windows\Launcher.cs
+          $dir = ".build\Phillip-Launcher-Windows-x64"
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows/art/Phillip.ico "/out:$dir\Phillip.exe" .\windows\Launcher.cs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $test = Start-Process -FilePath "$dir/Phillip.exe" -ArgumentList "--smoke" -PassThru -Wait
           if ($test.ExitCode -ne 0) {
@@ -35,7 +37,7 @@ jobs:
           Get-Content "$env:LOCALAPPDATA/Phillip II/launcher.log"
       - uses: actions/upload-artifact@v4
         with:
-          name: Phillip-II-Windows-x64
-          path: .build/Phillip-II-Windows-x64/
+          name: Phillip-Launcher-Windows-x64
+          path: .build/Phillip-Launcher-Windows-x64/
           if-no-files-found: error
           retention-days: 5

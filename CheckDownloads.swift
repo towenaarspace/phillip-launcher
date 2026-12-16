@@ -1,4 +1,4 @@
-// Build with swiftc Engine.swift Downloads.swift CheckDownloads.swift -o .build/test-downloads
+// Build with swiftc Engine.swift Artwork.swift Downloads.swift CheckDownloads.swift -o .build/test-downloads
 // The test uses a temporary cache and substitutes a move within the test directory for Trash.
 import Foundation
 
@@ -51,6 +51,28 @@ import Foundation
         try await waitFor{store.files.count==2}
         try fs.removeItem(at:file)
         try await waitFor{store.files.count==1 && store.total==7}
+        let model=Model(name:"example",characters:["FOX"],opponents:[],delay:1,size:4,sha256:"1234567890abcdef",url:"https://example.org/extra.onnx",ratings:nil,file_updated:nil)
+        let catalog=Catalog(models:[model],checked:nil,omitted:nil)
+        store.scan()
+        precondition(store.updates(in:catalog).count==1)
+        let old=folder.appendingPathComponent("9999999999999999")
+        try fs.createDirectory(at:old,withIntermediateDirectories:true)
+        let oldFile=old.appendingPathComponent("old.onnx")
+        try Data("test".utf8).write(to:oldFile)
+        try JSONSerialization.data(withJSONObject:["name":"example","sha256":"9999999999999999","url":"https://example.org/old.onnx"]).write(to:old.appendingPathComponent("info.json"))
+        try fs.removeItem(at:part)
+        store.scan()
+        precondition(store.updates(in:catalog).count==1)
+        try Data("test".utf8).write(to:model.file(in:folder))
+        try Data("part".utf8).write(to:part)
+        store.scan()
+        precondition(store.updates(in:catalog).isEmpty && store.files.count==3)
+        let snapshot=store.files
+        try Data("changed".utf8).write(to:oldFile,options:.atomic)
+        store.clear(snapshot){try fs.moveItem(at:$0,to:temp.appendingPathComponent($0.lastPathComponent))}
+        precondition(store.files.count==1 && store.problem != nil)
+        precondition(fs.fileExists(atPath:oldFile.path) && fs.fileExists(atPath:other.path) && fs.fileExists(atPath:info.path))
+        print("Passed: cache update detection, partial downloads, bulk clearing, changed-file protection")
         print("Passed: model changes, restoration, folder changes, partial files, size totals, stale selection and symlink protection")
     }
 }
