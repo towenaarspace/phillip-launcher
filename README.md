@@ -72,3 +72,13 @@ For Windows, run the **Windows build** workflow in GitHub Actions. It builds a p
 Slippi-AI is pinned to [4344e9d](https://github.com/vladfi1/slippi-ai/tree/4344e9d66452acd7789d3920ddfb985ade4f9df0). See [its MIT license](Slippi-AI-LICENSE). [libmelee](https://github.com/vladfi1/libmelee) 0.49.0 is distributed as a separate Python package under LGPL-3.0-only. The runtime retains package notices and Python source files. The bundled [model index](https://huggingface.co/vladfi/phillip-models/blob/main/index-v1.json) is a snapshot. Model weights, Dolphin, game images, saves and user profiles are excluded from the distribution.
 
 This project is independent of Nintendo, Project Slippi and the Slippi-AI authors.
+
+### Experimental Melee Unlocked support (macOS source build)
+
+Slippi Dolphin remains the default. The selector beside Play also supports one local standalone Intel build of Melee Unlocked 1.0.19 on macOS 15+ with Rosetta. The game is not included. The adapter checks the exact host hash in unlocked.py because it implements only that host's ONNX calls. The YouGame installation and updater app are unsupported. Put the compatible MeleeUnlocked.app beside Phillip Launcher or choose it in Settings.
+
+Choose a bot and fighter, then press Play. In local VS, use an SDL controller or keyboard on P1 and set P2 to CPU with the selected fighter. Pick a P1 matchup the model supports. Check for “Phillip is responding on port 2” after play starts. Without that message the game may be running a regular CPU. This build has no direct GameCube adapter support. Use Dolphin for adapter play or automatic costume selection.
+
+Each offline session runs a temporary copy with its own settings, saves and replays. Changes are discarded on exit. The Intel adapter connects to the launcher's Apple Silicon ONNX Runtime via a private socket pair. ONNX Runtime headers are under Unlocked/include with license in Unlocked/ONNX-LICENSE.
+
+After building, cache Diamond and run `bash Unlocked/check.sh /path/to/melee-unlocked-1.0.19/port` with the compatible app beside the launcher. This substitutes an AI-only probe in the temporary copy, feeds 90 synthetic frames and checks for controller responses. It does not test live gameplay.

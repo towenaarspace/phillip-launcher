@@ -75,22 +75,29 @@ def play():
                     stopped.set()
         threading.Thread(target=watch_stop, daemon=True).start()
     download_only = sys.argv[1:2] == ["--download"]
+    unlocked = sys.argv[1:2] == ["--unlocked"]
     if download_only:
         model, fighter, digest = sys.argv[2:]
     else:
-        exe, iso, home, model, fighter, device, digest, *color_args = sys.argv[1:]
-        if not os.access(exe, os.X_OK):
-            raise ValueError("Select Slippi Dolphin.app in Settings.")
+        if unlocked:
+            app, iso, model, fighter, digest = sys.argv[2:]
+            backend = runpy.run_path(str(Path(__file__).with_name("unlocked.py")))
+            exe = backend["validate_game"](app)
+        else:
+            exe, iso, home, model, fighter, device, digest, *color_args = sys.argv[1:]
+            if not os.access(exe, os.X_OK):
+                raise ValueError("Select Slippi Dolphin.app in Settings.")
         if not iso or not Path(iso).is_file():
             raise ValueError("Melee ISO missing. Open Settings and choose the Melee ISO.")
         with open(iso, 'rb') as f:
             if f.read(8) != b'GALE01\x00\x02':
                 raise ValueError("Choose an uncompressed Melee NTSC 1.02 ISO in Settings.")
-        logging.info("Selected Dolphin: %s", exe)
-        logging.info("Profile source: %s", home)
-        source = Path(home) / 'Config'
-        if not (source / 'Dolphin.ini').is_file():
-            raise ValueError("Choose the Dolphin User folder containing Config/Dolphin.ini.")
+        if not unlocked:
+            logging.info("Selected Dolphin: %s", exe)
+            logging.info("Profile source: %s", home)
+            source = Path(home) / 'Config'
+            if not (source / 'Dolphin.ini').is_file():
+                raise ValueError("Choose the Dolphin User folder containing Config/Dolphin.ini.")
     status("Preparing download…" if download_only else "Loading the play engine…")
     import certifi
     os.environ['SSL_CERT_FILE'] = certifi.where()
@@ -114,6 +121,9 @@ def play():
     if stopped.is_set(): return
     if download_only:
         status("Model ready · " + model)
+        return
+    if unlocked:
+        backend["play_unlocked"](exe, iso, path, fighter, info, stopped, status)
         return
     import melee
     from slippi_ai import session, utils

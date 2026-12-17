@@ -40,6 +40,14 @@ struct Launcher:View {
     @AppStorage("rankedOnly") var rankedOnly=false
     @AppStorage("delay") var delay=0
     @AppStorage("iso") var iso=""
+    @AppStorage("useUnlocked") var useUnlocked=false
+    @AppStorage("unlockedGame") var unlockedGame=""
+    var detectedUnlocked:String {
+        [Bundle.main.bundleURL.deletingLastPathComponent(),
+         fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications"),
+         URL(fileURLWithPath:"/Applications")].map{$0.appendingPathComponent("MeleeUnlocked.app").path}
+            .first{fm.isExecutableFile(atPath:$0+"/Contents/MacOS/MeleeUnlocked")} ?? ""
+    }
     @AppStorage("dolphin") var dolphin=""
     @AppStorage("home") var home=""
     @AppStorage("device") var device="Auto"
@@ -135,6 +143,10 @@ struct Launcher:View {
                 if engine.busy {engine.stop()}
                 else if let m=selected {
                     page = .play
+                    if useUnlocked {
+                        engine.start(["--unlocked",unlockedGame.isEmpty ? detectedUnlocked:unlockedGame,disc,m.name,ai,m.sha256])
+                        return
+                    }
                     let executable = exe
                     engine.start([executable,disc,home.isEmpty ? dolphinProfile(executable):home,m.name,ai,device,m.sha256,String(costumeIndex)])
                 }
@@ -143,6 +155,11 @@ struct Launcher:View {
                     .font(.system(size:17,weight:.heavy)).frame(width:150,height:42)
                     .background(LinearGradient(colors:[redInk,Color(red:0.77,green:0.01,blue:0.09)],startPoint:.leading,endPoint:.trailing),in:Cut())
             }.disabled(engine.stopping || (!engine.busy && selected==nil))
+            Picker("Game",selection:$useUnlocked){
+                Text("Slippi Dolphin").tag(false)
+                Text("Melee Unlocked").tag(true)
+            }.pickerStyle(.segmented).labelsHidden().frame(width:260).disabled(engine.busy)
+                .help("Melee Unlocked is experimental and requires the standalone Mac game.")
             Spacer()
             if page == .play {
                 Toggle("Ranked Models Only",isOn:$rankedOnly)
@@ -217,7 +234,9 @@ struct Launcher:View {
                 choice("AI character",value:title(ai)){
                     ForEach(fighters,id:\.self){f in Button(title(f)){ai=f}}
                 }
-                if !costumes.isEmpty {colorPicker}
+                if useUnlocked {
+                    Text("Local VS · Set port 2 to CPU and choose \(title(ai)) in-game.").font(.callout).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+                } else if !costumes.isEmpty {colorPicker}
                 choice("Trained against",value:matchup=="Any" ? "Any character":title(matchup)){
                     Button("Any character"){matchup="Any"}
                     ForEach(opponents,id:\.self){f in Button(title(f)){matchup=f}}
@@ -227,7 +246,7 @@ struct Launcher:View {
                     ForEach(Set(pool.map{$0.delay}).sorted(),id:\.self){d in Button("\(d) frames"){delay=d}}
                 }
                 Spacer(minLength:0)
-                Label("Port 1  ·  Pick your fighter in Dolphin",systemImage:"gamecontroller.fill").foregroundStyle(muted).font(.system(size:13))
+                Label(useUnlocked ? "Port 1  ·  SDL controller or keyboard" : "Port 1  ·  Pick your fighter in Dolphin",systemImage:"gamecontroller.fill").foregroundStyle(muted).font(.system(size:13))
             }.padding(20)
         }
     }
@@ -319,7 +338,7 @@ struct Launcher:View {
                                     Label("Download · "+megabytes(m.size),systemImage:"arrow.down.circle.fill")
                                         .font(.system(size:13,weight:.bold)).padding(.horizontal,12).padding(.vertical,6)
                                         .background(redInk.opacity(0.15),in:RoundedRectangle(cornerRadius:7))
-                                }.foregroundStyle(redInk).fixedSize().help("Download without starting Dolphin")
+                                }.foregroundStyle(redInk).fixedSize().help("Download without starting a game")
                             }
                             if let file=downloads.entry(m) {
                                 Button {downloads.reveal(file)} label:{Image(systemName:"folder")}.help("Show in Finder")
@@ -386,10 +405,18 @@ struct Launcher:View {
                 Button {showLog=true} label:{Label("Launch log",systemImage:"terminal")}.buttonStyle(.bordered)
             }
             Group {
-                pathRow(dolphin.isEmpty ? "Slippi Dolphin  ·  Follows Slippi Launcher" : "Slippi Dolphin  ·  Manual", $dolphin,detectedApp)
+                if useUnlocked {
+                    pathRow("MeleeUnlocked.app  ·  Standalone 1.0.19 (experimental)",$unlockedGame,detectedUnlocked)
+                } else {
+                    pathRow(dolphin.isEmpty ? "Slippi Dolphin  ·  Follows Slippi Launcher" : "Slippi Dolphin  ·  Manual", $dolphin,detectedApp)
+                }
                 pathRow("Melee ISO  ·  NTSC 1.02",$iso,detectedISO)
-                pathRow("Dolphin User folder",$home,profile,folder:true)
-                Picker("Port 1",selection:$device){Text("Use Dolphin settings").tag("Auto");Text("GameCube adapter").tag("Adapter");Text("Standard controller").tag("Standard")}.frame(width:330)
+                if useUnlocked {
+                    Text("Requires macOS 15 or newer and Rosetta. Use an SDL controller or keyboard. This build does not support the GameCube adapter. Select the matching CPU fighter and color in local VS.").foregroundStyle(muted)
+                } else {
+                    pathRow("Dolphin User folder",$home,profile,folder:true)
+                    Picker("Port 1",selection:$device){Text("Use Dolphin settings").tag("Auto");Text("GameCube adapter").tag("Adapter");Text("Standard controller").tag("Standard")}.frame(width:330)
+                }
             }.disabled(engine.busy)
             Text("Phillip uses a temporary copy of your configuration for each session. Close any other games using the same adapter.").foregroundStyle(muted)
             Spacer()
